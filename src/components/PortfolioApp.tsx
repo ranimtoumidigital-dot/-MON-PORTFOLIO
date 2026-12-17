@@ -55,7 +55,11 @@ export default function PortfolioApp() {
   const [subjectIdx, setSubjectIdx] = useState(0);
   const [message, setMessage] = useState("");
   const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState(false);
   const [copiedEmail, setCopiedEmail] = useState(false);
+
+  const formspreeId = process.env.NEXT_PUBLIC_FORMSPREE_ID;
 
   const handleCopyEmail = async () => {
     try {
@@ -80,9 +84,40 @@ export default function PortfolioApp() {
       ? t.projects.items
       : t.projects.items.filter((item) => item.category === activeFilter);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setSubmitError(false);
     const subjectText = t.contact.form.subjects[subjectIdx] ?? t.contact.form.subjects[0];
+
+    if (formspreeId) {
+      setSubmitting(true);
+      try {
+        const res = await fetch(`https://formspree.io/f/${formspreeId}`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+          },
+          body: JSON.stringify({
+            name,
+            email,
+            subject: subjectText,
+            message,
+          }),
+        });
+        if (!res.ok) throw new Error("Form submission failed");
+        setSubmitted(true);
+        setName("");
+        setEmail("");
+        setMessage("");
+      } catch {
+        setSubmitError(true);
+      } finally {
+        setSubmitting(false);
+      }
+      return;
+    }
+
     const body = `${name ? `${t.contact.form.nameLabel}: ${name}\n` : ""}${
       email ? `${t.contact.form.emailLabel}: ${email}\n\n` : ""
     }${message}`;
@@ -232,52 +267,121 @@ export default function PortfolioApp() {
         {/* 1. HERO */}
         <section
           id="accueil"
-          className="border-b border-slate-200 bg-gradient-to-b from-white to-slate-50 py-16 sm:py-24"
+          className="border-b border-slate-200 bg-gradient-to-b from-white to-slate-50 py-14 sm:py-20"
         >
           <div className="mx-auto max-w-6xl px-4 sm:px-6">
-            <div className="inline-flex items-center gap-2 rounded-full border border-teal-200 bg-teal-50 px-3.5 py-1.5 text-xs font-semibold text-teal-800">
-              <span className="h-2 w-2 rounded-full bg-teal-600" aria-hidden="true" />
-              <span>{t.hero.availability}</span>
-            </div>
+            <div className="grid items-center gap-10 lg:grid-cols-12">
+              <div className="lg:col-span-7">
+                <div className="inline-flex items-center gap-2 rounded-full border border-teal-200 bg-teal-50 px-3.5 py-1.5 text-xs font-semibold text-teal-800">
+                  <span className="h-2 w-2 rounded-full bg-teal-600" aria-hidden="true" />
+                  <span>{t.hero.availability}</span>
+                </div>
 
-            <h1 className="mt-6 max-w-4xl text-4xl font-extrabold tracking-tight text-slate-950 sm:text-5xl lg:text-6xl">
-              {t.hero.name}
-              <span className="mt-2 block text-2xl font-bold text-teal-700 sm:text-3xl lg:text-4xl">
-                {t.hero.role}
-              </span>
-            </h1>
+                <h1 className="mt-6 text-4xl font-extrabold tracking-tight text-slate-950 sm:text-5xl lg:text-6xl">
+                  {t.hero.name}
+                  <span className="mt-2 block text-2xl font-bold text-teal-700 sm:text-3xl lg:text-4xl">
+                    {t.hero.role}
+                  </span>
+                </h1>
 
-            <p className="mt-6 max-w-2xl text-lg text-slate-700 sm:text-xl">
-              {t.hero.tagline}
-            </p>
+                <p className="mt-6 max-w-2xl text-lg text-slate-700 sm:text-xl">
+                  {t.hero.tagline}
+                </p>
 
-            {/* Credibility badges */}
-            <ul className="mt-6 flex flex-wrap gap-2.5">
-              {t.hero.badges.map((badge) => (
-                <li
-                  key={badge}
-                  className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 shadow-2xs sm:text-sm"
-                >
-                  {badge}
-                </li>
-              ))}
-            </ul>
+                {/* Credibility badges */}
+                <ul className="mt-6 flex flex-wrap gap-2.5">
+                  {t.hero.badges.map((badge) => (
+                    <li
+                      key={badge}
+                      className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 shadow-2xs sm:text-sm"
+                    >
+                      {badge}
+                    </li>
+                  ))}
+                </ul>
 
-            {/* CTAs */}
-            <div className="mt-8 flex flex-wrap gap-4">
-              <a
-                href="#projet-phare"
-                className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-6 py-3.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-slate-800"
-              >
-                <span>{t.hero.primaryCta}</span>
-                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-              </a>
-              <a
-                href="#contact"
-                className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-6 py-3.5 text-sm font-semibold text-slate-900 transition-colors hover:bg-slate-100"
-              >
-                <span>{t.hero.secondaryCta}</span>
-              </a>
+                {/* CTAs */}
+                <div className="mt-8 flex flex-wrap gap-4">
+                  <a
+                    href="#projet-phare"
+                    className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-6 py-3.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-slate-800"
+                  >
+                    <span>{t.hero.primaryCta}</span>
+                    <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                  </a>
+                  <a
+                    href="#contact"
+                    className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-6 py-3.5 text-sm font-semibold text-slate-900 transition-colors hover:bg-slate-100"
+                  >
+                    <span>{t.hero.secondaryCta}</span>
+                  </a>
+                </div>
+              </div>
+
+              {/* Hybrid Profile Card */}
+              <aside className="lg:col-span-5">
+                <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-md">
+                  <div className="flex items-center gap-4">
+                    <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-teal-700 to-slate-900 text-xl font-extrabold text-white shadow-xs">
+                      RT
+                    </div>
+                    <div>
+                      <p className="text-xs font-bold uppercase tracking-wider text-teal-700">
+                        {t.hero.profileCard.focusLabel}
+                      </p>
+                      <p className="mt-0.5 text-lg font-extrabold text-slate-950">
+                        {t.hero.name}
+                      </p>
+                      <p className="text-xs font-medium text-slate-600">
+                        {t.hero.profileCard.location} • {t.hero.profileCard.honors}
+                      </p>
+                    </div>
+                  </div>
+
+                  <ul className="mt-5 space-y-2.5 border-t border-slate-100 pt-5">
+                    {t.hero.profileCard.pillars.map((pillar) => (
+                      <li
+                        key={pillar}
+                        className="flex items-start gap-2.5 rounded-xl bg-slate-50 px-3.5 py-2.5 text-xs font-semibold text-slate-800 sm:text-sm"
+                      >
+                        <span
+                          className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-teal-600"
+                          aria-hidden="true"
+                        />
+                        <span>{pillar}</span>
+                      </li>
+                    ))}
+                  </ul>
+
+                  <div className="mt-5 flex flex-wrap gap-2.5 border-t border-slate-100 pt-4">
+                    <a
+                      href="https://www.linkedin.com/in/ranim-toumi"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-100"
+                    >
+                      <Linkedin className="h-3.5 w-3.5 text-teal-700" aria-hidden="true" />
+                      <span>LinkedIn</span>
+                    </a>
+                    <a
+                      href="https://github.com/hamtun24"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-100"
+                    >
+                      <Code2 className="h-3.5 w-3.5 text-teal-700" aria-hidden="true" />
+                      <span>GitHub</span>
+                    </a>
+                    <a
+                      href="mailto:ranimtoumi.digital@gmail.com"
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-100"
+                    >
+                      <Mail className="h-3.5 w-3.5 text-teal-700" aria-hidden="true" />
+                      <span>Email</span>
+                    </a>
+                  </div>
+                </div>
+              </aside>
             </div>
 
             {/* Key stats */}
@@ -436,6 +540,15 @@ export default function PortfolioApp() {
                   className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-slate-50/70 p-6 transition-shadow hover:shadow-md"
                 >
                   <div>
+                    <div className="mb-5 overflow-hidden rounded-xl border border-slate-200 bg-white">
+                      <img
+                        src={project.image}
+                        alt={project.imageAlt}
+                        className="aspect-[16/8.5] w-full object-cover"
+                        loading="lazy"
+                      />
+                    </div>
+
                     <div className="flex items-center justify-between gap-3">
                       <span className="inline-flex items-center gap-1.5 rounded-md bg-teal-50 px-2.5 py-1 text-xs font-semibold text-teal-800">
                         {CATEGORY_ICONS[project.category]}
@@ -808,10 +921,19 @@ export default function PortfolioApp() {
 
                   <button
                     type="submit"
-                    className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-teal-700 px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-teal-800 sm:w-auto"
+                    disabled={submitting}
+                    className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-teal-700 px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-teal-800 disabled:opacity-60 sm:w-auto"
                   >
                     <Send className="h-4 w-4" aria-hidden="true" />
-                    <span>{t.contact.form.submitLabel}</span>
+                    <span>
+                      {submitting
+                        ? lang === "ar"
+                          ? "جارٍ الإرسال..."
+                          : lang === "en"
+                            ? "Sending..."
+                            : "Envoi..."
+                        : t.contact.form.submitLabel}
+                    </span>
                   </button>
 
                   {submitted && (
@@ -820,7 +942,26 @@ export default function PortfolioApp() {
                       aria-live="polite"
                       className="mt-4 rounded-xl border border-teal-200 bg-teal-50 px-4 py-3 text-sm text-teal-900"
                     >
-                      {t.contact.form.successMessage}
+                      {formspreeId
+                        ? lang === "ar"
+                          ? "تم إرسال رسالتك بنجاح! سأرد عليك في أقرب وقت."
+                          : lang === "en"
+                            ? "Message sent! I will get back to you shortly."
+                            : "Message envoyé avec succès ! Je vous répondrai rapidement."
+                        : t.contact.form.successMessage}
+                    </p>
+                  )}
+
+                  {submitError && (
+                    <p
+                      role="alert"
+                      className="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-900"
+                    >
+                      {lang === "ar"
+                        ? "تعذر الإرسال. يرجى المراسلة مباشرة على ranimtoumi.digital@gmail.com."
+                        : lang === "en"
+                          ? "Could not send message. Please email ranimtoumi.digital@gmail.com directly."
+                          : "L'envoi a échoué. Écrivez directement à ranimtoumi.digital@gmail.com."}
                     </p>
                   )}
                 </form>

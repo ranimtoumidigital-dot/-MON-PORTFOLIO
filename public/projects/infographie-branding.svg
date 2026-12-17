@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 340" role="img" aria-label="Aperçu identités visuelles et supports marketing">
+  <defs>
+    <linearGradient id="bg-design" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f0fdfa" />
+      <stop offset="100%" stop-color="#e2e8f0" />
+    </linearGradient>
+  </defs>
+  <rect width="640" height="340" rx="18" fill="url(#bg-design)" />
+  <rect x="44" y="40" width="250" height="260" rx="16" fill="#0f172a" />
+  <circle cx="169" cy="130" r="46" fill="#0f766e" />
+  <path d="M148 130 L169 102 L190 130 L169 158 Z" fill="#ffffff" />
+  <text x="169" y="206" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-size="16" font-weight="700">Brand Identity</text>
+  <text x="169" y="230" text-anchor="middle" fill="#99f6e4" font-family="sans-serif" font-size="12">+10 projets livrés</text>
+  <rect x="104" y="252" width="36" height="18" rx="4" fill="#0f766e" />
+  <rect x="150" y="252" width="36" height="18" rx="4" fill="#14b8a6" />
+  <rect x="196" y="252" width="36" height="18" rx="4" fill="#f8fafc" />
+  <rect x="318" y="40" width="278" height="120" rx="16" fill="#ffffff" stroke="#cbd5e1" stroke-width="2" />
+  <text x="342" y="82" fill="#0f172a" font-family="sans-serif" font-size="16" font-weight="800">Aa Bb أ ب</text>
+  <text x="342" y="108" fill="#475569" font-family="sans-serif" font-size="12">Charte typographique &amp; Logos</text>
+  <rect x="342" y="124" width="160" height="8" rx="4" fill="#0f766e" />
+  <rect x="318" y="180" width="278" height="120" rx="16" fill="#ffffff" stroke="#cbd5e1" stroke-width="2" />
+  <text x="342" y="218" fill="#0f172a" font-family="sans-serif" font-size="15" font-weight="700">Print &amp; Social Media Kit</text>
+  <rect x="342" y="236" width="100" height="40" rx="8" fill="#f1f5f9" />
+  <rect x="454" y="236" width="116" height="40" rx="8" fill="#ccfbf1" />
+  <text x="512" y="261" text-anchor="middle" fill="#115e59" font-family="sans-serif" font-size="12" font-weight="700">Illustrator • InDesign</text>
+</svg>

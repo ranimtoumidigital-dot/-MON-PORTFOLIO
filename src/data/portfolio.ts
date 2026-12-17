@@ -9,6 +9,8 @@ export interface ProjectItem {
   organization: string;
   period: string;
   summary: string;
+  image: string;
+  imageAlt: string;
   highlight?: string;
   tools: string[];
   link?: string;
@@ -57,6 +59,12 @@ export interface PortfolioContent {
     primaryCta: string;
     secondaryCta: string;
     stats: { value: string; label: string }[];
+    profileCard: {
+      focusLabel: string;
+      pillars: string[];
+      location: string;
+      honors: string;
+    };
   };
   featured: {
     eyebrow: string;
@@ -152,6 +160,16 @@ export const PORTFOLIO_CONTENT: Record<Lang, PortfolioContent> = {
         { value: "+15 %", label: "Hausse des vues sur contenus vidéo" },
         { value: "FR / AR / EN", label: "Contenus & interfaces multilingues" },
       ],
+      profileCard: {
+        focusLabel: "Profil hybride 3-en-1",
+        pillars: [
+          "Développement Web (Next.js, Laravel, WordPress)",
+          "Marketing Digital & SEO bilingue (FR / AR)",
+          "Design RTL/LTR & Montage vidéo (Premiere, After Effects)",
+        ],
+        location: "Bizerte, Tunisie",
+        honors: "BTS Mention Excellent (2026)",
+      },
     },
     featured: {
       eyebrow: "Étude de cas phare",
@@ -211,6 +229,8 @@ export const PORTFOLIO_CONTENT: Record<Lang, PortfolioContent> = {
           period: "Avril – Juin 2026",
           summary:
             "Développement et personnalisation de sites WordPress, conception de bases de données MySQL et réalisation de projets web sur mesure avec HTML5, CSS3 et Laravel.",
+          image: "/projects/otopex-web.svg",
+          imageAlt: "Maquette interface développement web Laravel, WordPress et MySQL",
           tools: ["Laravel", "WordPress", "MySQL", "HTML5", "CSS3"],
         },
         {
@@ -221,6 +241,8 @@ export const PORTFOLIO_CONTENT: Record<Lang, PortfolioContent> = {
           period: "Janvier – Mars 2025",
           summary:
             "Création de logos, chartes graphiques et supports de communication imprimés et digitaux adaptés aux besoins des clients.",
+          image: "/projects/infographie-branding.svg",
+          imageAlt: "Aperçu d'identités visuelles, palettes et supports marketing",
           highlight: "+10 projets réalisés",
           tools: ["Illustrator", "Photoshop", "InDesign", "Branding"],
         },
@@ -232,6 +254,8 @@ export const PORTFOLIO_CONTENT: Record<Lang, PortfolioContent> = {
           period: "Octobre – Décembre 2025",
           summary:
             "Montage dynamique, post-production, étalonnage, titrage et effets visuels pour optimiser la rétention sur les réseaux sociaux.",
+          image: "/projects/editator-video.svg",
+          imageAlt: "Aperçu montage vidéo réseaux sociaux avec hausse de 15 % des vues",
           highlight: "+15 % de vues",
           tools: ["Premiere Pro", "After Effects", "Étalonnage", "VFX"],
         },
@@ -243,6 +267,8 @@ export const PORTFOLIO_CONTENT: Record<Lang, PortfolioContent> = {
           period: "Janvier – Février 2022",
           summary:
             "Accompagnement des campagnes digitales, suivi des indicateurs d’engagement sur les réseaux sociaux et veille concurrentielle.",
+          image: "/projects/tunisie-telecom.svg",
+          imageAlt: "Tableau de suivi des campagnes digitales et analyse d'engagement",
           tools: ["Social Media", "Analytics", "Veille concurrentielle"],
         },
       ],
@@ -450,6 +476,16 @@ export const PORTFOLIO_CONTENT: Record<Lang, PortfolioContent> = {
         { value: "+15%", label: "Increase in social media video views" },
         { value: "FR / AR / EN", label: "Multilingual content & interfaces" },
       ],
+      profileCard: {
+        focusLabel: "3-in-1 Hybrid Profile",
+        pillars: [
+          "Web Development (Next.js, Laravel, WordPress)",
+          "Digital Marketing & Bilingual SEO (FR / AR)",
+          "RTL/LTR Design & Video Editing (Premiere, After Effects)",
+        ],
+        location: "Bizerte, Tunisia",
+        honors: "BTS Excellent Honors (2026)",
+      },
     },
     featured: {
       eyebrow: "Featured Case Study",
@@ -509,6 +545,8 @@ export const PORTFOLIO_CONTENT: Record<Lang, PortfolioContent> = {
           period: "April – June 2026",
           summary:
             "Developed and customized WordPress sites, designed MySQL databases, and built custom web applications using HTML5, CSS3, and Laravel.",
+          image: "/projects/otopex-web.svg",
+          imageAlt: "Laravel, WordPress, and MySQL web development preview",
           tools: ["Laravel", "WordPress", "MySQL", "HTML5", "CSS3"],
         },
         {
@@ -519,6 +557,8 @@ export const PORTFOLIO_CONTENT: Record<Lang, PortfolioContent> = {
           period: "January – March 2025",
           summary:
             "Designed logos, brand guidelines, and print/digital marketing materials tailored to client positioning.",
+          image: "/projects/infographie-branding.svg",
+          imageAlt: "Brand identity, typography, and marketing collateral showcase",
           highlight: "10+ projects delivered",
           tools: ["Illustrator", "Photoshop", "InDesign", "Branding"],
         },
@@ -530,6 +570,8 @@ export const PORTFOLIO_CONTENT: Record<Lang, PortfolioContent> = {
           period: "October – December 2025",
           summary:
             "Edited social media video content with color grading, titling, and motion visual effects to drive audience retention.",
+          image: "/projects/editator-video.svg",
+          imageAlt: "Social media video editing timeline showing +15% views",
           highlight: "+15% views",
           tools: ["Premiere Pro", "After Effects", "Color Grading", "VFX"],
         },
@@ -541,6 +583,8 @@ export const PORTFOLIO_CONTENT: Record<Lang, PortfolioContent> = {
           period: "January – February 2022",
           summary:
             "Supported digital marketing campaigns, analyzed social engagement metrics, and conducted competitive monitoring.",
+          image: "/projects/tunisie-telecom.svg",
+          imageAlt: "Digital marketing campaign and engagement analytics preview",
           tools: ["Social Media", "Engagement Analysis", "Competitive Intel"],
         },
       ],
@@ -748,6 +792,16 @@ export const PORTFOLIO_CONTENT: Record<Lang, PortfolioContent> = {
         { value: "+15%", label: "زيادة في مشاهدات الفيديو" },
         { value: "AR / FR / EN", label: "محتوى وواجهات متعددة اللغات" },
       ],
+      profileCard: {
+        focusLabel: "ملف متكامل 3 في 1",
+        pillars: [
+          "تطوير الويب (Next.js، Laravel، WordPress)",
+          "التسويق الرقمي و SEO ثنائي اللغة (عربي / فرنسي)",
+          "التصميم RTL/LTR ومونتاج الفيديو (Premiere، After Effects)",
+        ],
+        location: "بنزرت، تونس",
+        honors: "شهادة تقني سامٍ بامتياز (2026)",
+      },
     },
     featured: {
       eyebrow: "دراسة حالة رئيسية",
@@ -807,6 +861,8 @@ export const PORTFOLIO_CONTENT: Record<Lang, PortfolioContent> = {
           period: "أبريل – يونيو 2026",
           summary:
             "تطوير وتخصيص مواقع WordPress، تصميم قواعد بيانات MySQL وبناء مشاريع ويب باستخدام HTML5 و CSS3 و Laravel.",
+          image: "/projects/otopex-web.svg",
+          imageAlt: "معاينة مشاريع تطوير الويب Laravel و WordPress و MySQL",
           tools: ["Laravel", "WordPress", "MySQL", "HTML5", "CSS3"],
         },
         {
@@ -817,6 +873,8 @@ export const PORTFOLIO_CONTENT: Record<Lang, PortfolioContent> = {
           period: "جانفي – مارس 2025",
           summary:
             "تصميم الشعارات والهويات البصرية ومختلف دعائم الاتصال التسويقي.",
+          image: "/projects/infographie-branding.svg",
+          imageAlt: "معاينة الهويات البصرية والشعارات والمواد التسويقية",
           highlight: "+10 مشاريع منجزة",
           tools: ["Illustrator", "Photoshop", "InDesign", "Branding"],
         },
@@ -828,6 +886,8 @@ export const PORTFOLIO_CONTENT: Record<Lang, PortfolioContent> = {
           period: "أكتوبر – ديسمبر 2025",
           summary:
             "مونتاج الفيديوهات ومعالجة الألوان والعناوين والمؤثرات البصرية لزيادة التفاعل والمشاهدات.",
+          image: "/projects/editator-video.svg",
+          imageAlt: "معاينة مونتاج الفيديو وارتفاع المشاهدات بنسبة 15 بالمئة",
           highlight: "+15% مشاهدات",
           tools: ["Premiere Pro", "After Effects", "تعديل الألوان", "VFX"],
         },
@@ -839,6 +899,8 @@ export const PORTFOLIO_CONTENT: Record<Lang, PortfolioContent> = {
           period: "جانفي – فيفري 2022",
           summary:
             "مساندة الحملات الرقمية، تحليل مؤشرات التفاعل ورصد المنافسين.",
+          image: "/projects/tunisie-telecom.svg",
+          imageAlt: "لوحة متابعة الحملات الرقمية وتحليل التفاعل",
           tools: ["التسويق الرقمي", "تحليل التفاعل", "الرصد التنافسي"],
         },
       ],
