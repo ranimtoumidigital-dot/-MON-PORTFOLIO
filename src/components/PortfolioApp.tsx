@@ -2,74 +2,54 @@
 
 import React, { useEffect, useState } from "react";
 import {
+  ArrowDown,
+  ArrowLeft,
+  ArrowRight,
+  ArrowUp,
   ArrowUpRight,
-  Award,
-  Briefcase,
   Check,
-  Code2,
+  ChevronDown,
   Copy,
   Download,
   ExternalLink,
-  Film,
-  Globe,
-  GraduationCap,
-  Layers,
+  Github,
   Linkedin,
   Mail,
   MapPin,
-  Megaphone,
   Menu,
-  Palette,
   Phone,
   Send,
   Sparkles,
   X,
 } from "lucide-react";
 import {
+  CONTACT_INFO,
   PORTFOLIO_CONTENT,
   type Lang,
-  type ProjectCategory,
 } from "@/data/portfolio";
+import CreatorIdCard from "@/components/CreatorIdCard";
+import ExpertiseSection from "@/components/ExpertiseSection";
 import JawebniPreview from "@/components/JawebniPreview";
 
-const SKILL_ICONS: Record<string, React.ReactNode> = {
-  dev: <Code2 className="h-5 w-5 text-teal-700" aria-hidden="true" />,
-  marketing: <Megaphone className="h-5 w-5 text-teal-700" aria-hidden="true" />,
-  design: <Palette className="h-5 w-5 text-teal-700" aria-hidden="true" />,
-  methods: <Sparkles className="h-5 w-5 text-teal-700" aria-hidden="true" />,
-};
-
-const CATEGORY_ICONS: Record<Exclude<ProjectCategory, "all">, React.ReactNode> = {
-  web: <Code2 className="h-4 w-4 text-teal-700" aria-hidden="true" />,
-  design: <Layers className="h-4 w-4 text-teal-700" aria-hidden="true" />,
-  video: <Film className="h-4 w-4 text-teal-700" aria-hidden="true" />,
-};
+const PASTEL_TONE = ["", "pastel-tile-1", "pastel-tile-2", "pastel-tile-3"];
+const PASTEL_ACCENT = ["", "pastel-symbol-1", "pastel-symbol-2", "pastel-symbol-3"];
 
 export default function PortfolioApp() {
   const [lang, setLang] = useState<Lang>("fr");
-  const [activeFilter, setActiveFilter] = useState<ProjectCategory>("all");
+  const [scrolled, setScrolled] = useState(false);
+  const [scrollProgress, setScrollProgress] = useState(0);
+  const [activeNav, setActiveNav] = useState<string>("about");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [activeSlide, setActiveSlide] = useState(0);
 
+  // Quick contact form state
+  const [formOpen, setFormOpen] = useState(false);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [subjectIdx, setSubjectIdx] = useState(0);
   const [message, setMessage] = useState("");
   const [submitted, setSubmitted] = useState(false);
-  const [submitting, setSubmitting] = useState(false);
-  const [submitError, setSubmitError] = useState(false);
   const [copiedEmail, setCopiedEmail] = useState(false);
-
-  const formspreeId = process.env.NEXT_PUBLIC_FORMSPREE_ID;
-
-  const handleCopyEmail = async () => {
-    try {
-      await navigator.clipboard.writeText("ranimtoumi.digital@gmail.com");
-      setCopiedEmail(true);
-      setTimeout(() => setCopiedEmail(false), 2500);
-    } catch {
-      // Clipboard API unavailable
-    }
-  };
 
   const t = PORTFOLIO_CONTENT[lang];
   const isRtl = t.dir === "rtl";
@@ -79,903 +59,1301 @@ export default function PortfolioApp() {
     document.documentElement.dir = t.dir;
   }, [lang, t.dir]);
 
-  const filteredProjects =
-    activeFilter === "all"
-      ? t.projects.items
-      : t.projects.items.filter((item) => item.category === activeFilter);
+  useEffect(() => {
+    const onScroll = () => {
+      const y = window.scrollY;
+      setScrolled(y > 48);
+      const docHeight =
+        document.documentElement.scrollHeight - window.innerHeight;
+      setScrollProgress(docHeight > 0 ? Math.min(100, (y / docHeight) * 100) : 0);
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setSubmitError(false);
-    const subjectText = t.contact.form.subjects[subjectIdx] ?? t.contact.form.subjects[0];
-
-    if (formspreeId) {
-      setSubmitting(true);
-      try {
-        const res = await fetch(`https://formspree.io/f/${formspreeId}`, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Accept: "application/json",
-          },
-          body: JSON.stringify({
-            name,
-            email,
-            subject: subjectText,
-            message,
-          }),
-        });
-        if (!res.ok) throw new Error("Form submission failed");
-        setSubmitted(true);
-        setName("");
-        setEmail("");
-        setMessage("");
-      } catch {
-        setSubmitError(true);
-      } finally {
-        setSubmitting(false);
+      const ids = ["contact", "systems", "skills", "work", "about"];
+      let found = "";
+      for (const id of ids) {
+        const el = document.getElementById(id);
+        if (el) {
+          const rect = el.getBoundingClientRect();
+          if (rect.top <= window.innerHeight * 0.42) {
+            found = id;
+            break;
+          }
+        }
       }
-      return;
-    }
+      setActiveNav(y < 240 ? "" : found);
+    };
 
-    const body = `${name ? `${t.contact.form.nameLabel}: ${name}\n` : ""}${
-      email ? `${t.contact.form.emailLabel}: ${email}\n\n` : ""
-    }${message}`;
-    const mailto = `mailto:ranimtoumi.digital@gmail.com?subject=${encodeURIComponent(
-      `[Portfolio] ${subjectText}`
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useEffect(() => {
+    const elements = document.querySelectorAll<HTMLElement>(".reveal");
+    if (!elements.length) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.1, rootMargin: "0px 0px -40px 0px" }
+    );
+
+    elements.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, [lang]);
+
+  const handleCopyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(CONTACT_INFO.email);
+      setCopiedEmail(true);
+      setTimeout(() => setCopiedEmail(false), 2400);
+    } catch {
+      // Clipboard unavailable
+    }
+  };
+
+  const handleFormSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const subject = t.contact.form.subjects[subjectIdx] ?? t.contact.form.subjects[0];
+    const body = `${name} (${email})\n\n${message}`;
+    const mailto = `mailto:${CONTACT_INFO.email}?subject=${encodeURIComponent(
+      subject
     )}&body=${encodeURIComponent(body)}`;
     window.location.href = mailto;
     setSubmitted(true);
   };
 
-  const navLinks = [
-    { href: "#accueil", label: t.nav.home },
-    { href: "#projet-phare", label: t.nav.featured },
-    { href: "#projets", label: t.nav.projects },
-    { href: "#competences", label: t.nav.skills },
-    { href: "#parcours", label: t.nav.timeline },
-    { href: "#contact", label: t.nav.contact },
+  const totalSlides = t.work.slides.length;
+  const currentSlide = t.work.slides[activeSlide] ?? t.work.slides[0];
+  const prevSlide = () => setActiveSlide((i) => (i - 1 + totalSlides) % totalSlides);
+  const nextSlide = () => setActiveSlide((i) => (i + 1) % totalSlides);
+
+  const navItems = [
+    { id: "about", label: t.nav.about },
+    { id: "work", label: t.nav.work },
+    { id: "skills", label: t.nav.expertise },
+    { id: "systems", label: t.nav.systems },
+    { id: "contact", label: t.nav.contact },
   ];
 
+  const ForwardArrow = isRtl ? ArrowLeft : ArrowRight;
+  const BackArrow = isRtl ? ArrowRight : ArrowLeft;
+
   return (
-    <div
-      dir={t.dir}
-      lang={lang}
-      className={isRtl ? "font-[var(--font-arabic),sans-serif]" : ""}
-    >
+    <div className="relative z-10 min-h-screen">
       <a href="#main-content" className="skip-link">
         {t.skipToContent}
       </a>
 
-      {/* Header */}
-      <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
+      {/* Fixed top scroll progress bar */}
+      <div
+        className="scroll-progress"
+        style={{ width: `${scrollProgress}%` }}
+        aria-hidden="true"
+      />
+
+      {/* Fixed Floating Glass Navbar */}
+      <header
+        className={`fixed top-0 inset-x-0 z-50 transition-all duration-300 flex items-center ${
+          scrolled
+            ? "h-[74px] bg-[#f8eee8]/78 backdrop-blur-md border-b border-white/60 shadow-[0_6px_24px_rgba(116,100,130,0.06)]"
+            : "h-[98px]"
+        }`}
+      >
+        <div className="container-editorial flex items-center justify-between gap-4">
+          {/* Left: Monogram + Name */}
           <a
-            href="#accueil"
-            className="flex shrink-0 items-center gap-2 whitespace-nowrap text-lg font-bold tracking-tight text-slate-900"
+            href="#top"
+            onClick={() => setActiveNav("")}
+            className="flex items-center gap-3 shrink-0 group focus-visible:rounded-lg"
+            aria-label="Ranim Toumi — Accueil"
           >
-            <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-teal-700 text-sm font-bold text-white">
-              RT
+            <img
+              src="/images/ranim-logo.png"
+              alt="Logo Ranim Toumi"
+              className={`w-auto object-contain transition-all duration-300 group-hover:scale-105 ${
+                scrolled ? "h-9" : "h-11"
+              }`}
+            />
+            <span
+              className={`text-[13px] font-medium tracking-[-0.01em] text-[#342b38] hidden sm:inline transition-opacity duration-300 ${
+                scrolled ? "opacity-0 pointer-events-none" : "opacity-100"
+              }`}
+            >
+              Ranim Toumi
             </span>
-            <span>{t.hero.name}</span>
           </a>
 
-          {/* Desktop Navigation */}
-          <nav aria-label="Navigation principale" className="hidden items-center gap-5 lg:flex">
-            {navLinks.map((link) => (
+          {/* Center: Floating frosted pill nav (desktop) */}
+          <nav
+            aria-label="Navigation principale"
+            className="hidden lg:flex items-center gap-1 p-1.5 rounded-[16px] glass-panel"
+          >
+            {navItems.map((item) => {
+              const isActive = activeNav === item.id;
+              return (
+                <a
+                  key={item.id}
+                  href={`#${item.id}`}
+                  onClick={() => setActiveNav(item.id)}
+                  className={`px-4 py-2 rounded-[11px] text-[13px] font-medium transition-all duration-250 ${
+                    isActive
+                      ? "text-white"
+                      : "text-[#615365] hover:text-[#342b38]"
+                  }`}
+                  style={
+                    isActive
+                      ? {
+                          background: "var(--accent-grad)",
+                          boxShadow: "var(--accent-shadow)",
+                          border: "1px solid rgba(255,255,255,0.5)",
+                        }
+                      : undefined
+                  }
+                >
+                  {item.label}
+                </a>
+              );
+            })}
+          </nav>
+
+          {/* Right: Language pill + Purple social icon squares */}
+          <div className="flex items-center gap-2 shrink-0">
+            <div
+              className="hidden sm:inline-flex items-center p-1 rounded-[12px] glass-panel-soft"
+              role="group"
+              aria-label="Changer de langue"
+            >
+              {(["fr", "en", "ar"] as Lang[]).map((code) => {
+                const active = lang === code;
+                return (
+                  <button
+                    key={code}
+                    type="button"
+                    onClick={() => setLang(code)}
+                    aria-pressed={active}
+                    className={`px-2.5 py-1 rounded-[8px] text-[10.5px] font-semibold uppercase tracking-[0.06em] transition-all cursor-pointer ${
+                      active ? "bg-white text-[#7061ac] shadow-xs" : "text-[#827184] hover:text-[#342b38]"
+                    }`}
+                  >
+                    {code}
+                  </button>
+                );
+              })}
+            </div>
+
+            <a
+              href={CONTACT_INFO.linkedinUrl}
+              target="_blank"
+              rel="noreferrer"
+              aria-label="LinkedIn"
+              className="nav-social-btn hidden sm:inline-flex"
+            >
+              <Linkedin className="w-[18px] h-[18px]" aria-hidden="true" />
+            </a>
+            <a
+              href={CONTACT_INFO.githubUrl}
+              target="_blank"
+              rel="noreferrer"
+              aria-label="GitHub Jawebni"
+              className="nav-social-btn hidden sm:inline-flex"
+            >
+              <Github className="w-[18px] h-[18px]" aria-hidden="true" />
+            </a>
+
+            {/* Mobile menu toggle */}
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen(true)}
+              className="lg:hidden btn-outline-glass !px-3.5 !py-2.5 !text-[13px]"
+              aria-label={t.nav.menu}
+              aria-expanded={mobileMenuOpen}
+            >
+              <Menu className="w-4 h-4" aria-hidden="true" />
+              <span>{t.nav.menu}</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Mobile full-screen frosted menu */}
+      {mobileMenuOpen && (
+        <div
+          className="fixed inset-0 z-[120] lg:hidden flex flex-col justify-between p-6"
+          style={{
+            background: "linear-gradient(145deg, rgba(250,228,216,0.96), rgba(232,232,246,0.97))",
+            backdropFilter: "blur(24px)",
+          }}
+        >
+          <div className="flex items-center justify-between">
+            <img
+              src="/images/ranim-logo.png"
+              alt="Logo Ranim Toumi"
+              className="h-10 w-auto object-contain"
+            />
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen(false)}
+              className="btn-outline-glass !px-3.5 !py-2"
+              aria-label={t.nav.close}
+            >
+              <X className="w-4 h-4" aria-hidden="true" />
+              <span>{t.nav.close}</span>
+            </button>
+          </div>
+
+          <nav className="flex flex-col gap-3 my-auto" aria-label="Menu mobile">
+            {navItems.map((item) => (
               <a
-                key={link.href}
-                href={link.href}
-                className="whitespace-nowrap text-sm font-medium text-slate-700 transition-colors hover:text-teal-700"
+                key={item.id}
+                href={`#${item.id}`}
+                onClick={() => {
+                  setActiveNav(item.id);
+                  setMobileMenuOpen(false);
+                }}
+                className="text-[36px] font-medium tracking-[-0.04em] text-[#342b38] hover:text-[#b86670] transition-colors"
               >
-                {link.label}
+                {item.label}
               </a>
             ))}
           </nav>
 
-          {/* Language Switcher + CV CTA */}
-          <div className="hidden shrink-0 items-center gap-3 lg:flex">
-            <div
-              role="group"
-              aria-label="Language switcher"
-              className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5"
-            >
+          <div className="space-y-4">
+            <div className="flex items-center gap-2">
               {(["fr", "en", "ar"] as Lang[]).map((code) => (
                 <button
                   key={code}
                   type="button"
                   onClick={() => setLang(code)}
-                  aria-pressed={lang === code}
-                  className={`rounded-md px-2.5 py-1 text-xs font-semibold uppercase transition-colors ${
-                    lang === code
-                      ? "bg-slate-900 text-white"
-                      : "text-slate-700 hover:text-slate-950"
+                  className={`px-4 py-2 rounded-[10px] text-[12px] font-semibold uppercase ${
+                    lang === code ? "text-white" : "glass-panel-soft text-[#615365]"
                   }`}
+                  style={
+                    lang === code ? { background: "var(--accent-grad)" } : undefined
+                  }
                 >
                   {code}
                 </button>
               ))}
             </div>
-
-            <a
-              href={t.nav.cvHref}
-              download
-              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg bg-teal-700 px-3.5 py-2 text-sm font-semibold text-white transition-colors hover:bg-teal-800"
-            >
-              <Download className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>{t.nav.downloadCv}</span>
-            </a>
-          </div>
-
-          {/* Mobile / Tablet Menu Button */}
-          <button
-            type="button"
-            className="inline-flex items-center justify-center rounded-lg border border-slate-200 p-2 text-slate-700 lg:hidden"
-            onClick={() => setMobileMenuOpen((prev) => !prev)}
-            aria-expanded={mobileMenuOpen}
-            aria-label="Menu"
-          >
-            {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-          </button>
-        </div>
-
-        {/* Mobile / Tablet Menu */}
-        {mobileMenuOpen && (
-          <div className="border-t border-slate-200 bg-white px-4 py-4 lg:hidden">
-            <nav className="flex flex-col gap-3" aria-label="Navigation mobile">
-              {navLinks.map((link) => (
-                <a
-                  key={link.href}
-                  href={link.href}
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="rounded-md px-2 py-1.5 text-sm font-medium text-slate-800 hover:bg-slate-100"
-                >
-                  {link.label}
-                </a>
-              ))}
-            </nav>
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
-              <div className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5">
-                {(["fr", "en", "ar"] as Lang[]).map((code) => (
-                  <button
-                    key={code}
-                    type="button"
-                    onClick={() => setLang(code)}
-                    aria-pressed={lang === code}
-                    className={`rounded-md px-2.5 py-1 text-xs font-semibold uppercase ${
-                      lang === code ? "bg-slate-900 text-white" : "text-slate-700"
-                    }`}
-                  >
-                    {code}
-                  </button>
-                ))}
-              </div>
+            <div className="flex items-center gap-3">
               <a
-                href={t.nav.cvHref}
-                download
-                className="inline-flex items-center gap-1.5 rounded-lg bg-teal-700 px-3.5 py-2 text-sm font-semibold text-white"
+                href={CONTACT_INFO.linkedinUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="nav-social-btn"
+                aria-label="LinkedIn"
               >
-                <Download className="h-4 w-4" aria-hidden="true" />
-                <span>{t.nav.downloadCv}</span>
+                <Linkedin className="w-4 h-4" aria-hidden="true" />
+              </a>
+              <a
+                href={CONTACT_INFO.githubUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="nav-social-btn"
+                aria-label="GitHub"
+              >
+                <Github className="w-4 h-4" aria-hidden="true" />
+              </a>
+              <a
+                href={t.cvHref}
+                download
+                className="btn-outline-glass flex-1"
+              >
+                <Download className="w-4 h-4" aria-hidden="true" />
+                <span>{t.footer.downloadCv}</span>
               </a>
             </div>
           </div>
-        )}
-      </header>
+        </div>
+      )}
 
       <main id="main-content">
-        {/* 1. HERO */}
+        {/* ======================== HERO ======================== */}
         <section
-          id="accueil"
-          className="border-b border-slate-200 bg-gradient-to-b from-white to-slate-50 py-14 sm:py-20"
+          id="top"
+          className="relative min-h-[100svh] lg:min-h-[820px] pt-[108px] pb-0 flex flex-col justify-between overflow-hidden"
         >
-          <div className="mx-auto max-w-6xl px-4 sm:px-6">
-            <div className="grid items-center gap-10 lg:grid-cols-12">
-              <div className="lg:col-span-7">
-                <div className="inline-flex items-center gap-2 rounded-full border border-teal-200 bg-teal-50 px-3.5 py-1.5 text-xs font-semibold text-teal-800">
-                  <span className="h-2 w-2 rounded-full bg-teal-600" aria-hidden="true" />
-                  <span>{t.hero.availability}</span>
-                </div>
+          {/* Giant outlined background wordmark */}
+          <div
+            className="absolute inset-x-0 top-[44%] -translate-y-1/2 flex justify-center pointer-events-none select-none z-0 overflow-hidden"
+            aria-hidden="true"
+          >
+            <span className="ghost-wordmark">{t.hero.ghostName}</span>
+          </div>
 
-                <h1 className="mt-6 text-4xl font-extrabold tracking-tight text-slate-950 sm:text-5xl lg:text-6xl">
-                  {t.hero.name}
-                  <span className="mt-2 block text-2xl font-bold text-teal-700 sm:text-3xl lg:text-4xl">
-                    {t.hero.role}
+          {/* Top micro-label row */}
+          <div className="container-editorial relative z-10 flex items-center justify-between gap-4">
+            <span className="tag-mono">{t.hero.welcome}</span>
+            <a
+              href="#contact"
+              className="tag-mono inline-flex items-center gap-1.5 hover:opacity-75 transition-opacity"
+            >
+              <MapPin className="w-3 h-3" aria-hidden="true" />
+              <span>{t.hero.location}</span>
+              <ForwardArrow className="w-3 h-3" aria-hidden="true" />
+            </a>
+          </div>
+
+          {/* Center 3-column Hero Grid */}
+          <div className="container-editorial relative z-10 flex-1 flex flex-col justify-end lg:justify-center pt-6 lg:pt-0">
+            <div className="grid grid-cols-1 lg:grid-cols-[1fr_minmax(320px,460px)_0.85fr] gap-8 lg:gap-4 items-center lg:items-end">
+              {/* Left Column */}
+              <div className="order-2 lg:order-1 space-y-5 lg:pb-24">
+                <p className="tag-mono">{t.hero.eyebrow}</p>
+                <h1 className="display-h1">
+                  {t.hero.headlineStart}{" "}
+                  <span className="font-editorial-italic block sm:inline">
+                    {t.hero.headlineAccent}
                   </span>
                 </h1>
-
-                <p className="mt-6 max-w-2xl text-lg text-slate-700 sm:text-xl">
-                  {t.hero.tagline}
+                <p className="text-[15px] text-[#615365] max-w-md leading-relaxed">
+                  {t.hero.pitch}
                 </p>
-
-                {/* Credibility badges */}
-                <ul className="mt-6 flex flex-wrap gap-2.5">
-                  {t.hero.badges.map((badge) => (
-                    <li
-                      key={badge}
-                      className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 shadow-2xs sm:text-sm"
-                    >
-                      {badge}
-                    </li>
-                  ))}
-                </ul>
-
-                {/* CTAs */}
-                <div className="mt-8 flex flex-wrap gap-4">
-                  <a
-                    href="#projet-phare"
-                    className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-6 py-3.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-slate-800"
-                  >
+                <div className="pt-2 flex flex-wrap items-center gap-3">
+                  <a href="#work" className="btn-primary-glass">
                     <span>{t.hero.primaryCta}</span>
-                    <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                    <ForwardArrow className="w-4 h-4" aria-hidden="true" />
                   </a>
-                  <a
-                    href="#contact"
-                    className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-6 py-3.5 text-sm font-semibold text-slate-900 transition-colors hover:bg-slate-100"
-                  >
-                    <span>{t.hero.secondaryCta}</span>
+                  <a href={t.cvHref} download className="btn-outline-glass">
+                    <Download className="w-4 h-4" aria-hidden="true" />
+                    <span>CV PDF</span>
                   </a>
                 </div>
               </div>
 
-              {/* Hybrid Profile Card */}
-              <aside className="lg:col-span-5">
-                <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-md">
-                  <div className="flex items-center gap-4">
-                    <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-teal-700 to-slate-900 text-xl font-extrabold text-white shadow-xs">
-                      RT
-                    </div>
-                    <div>
-                      <p className="text-xs font-bold uppercase tracking-wider text-teal-700">
-                        {t.hero.profileCard.focusLabel}
-                      </p>
-                      <p className="mt-0.5 text-lg font-extrabold text-slate-950">
-                        {t.hero.name}
-                      </p>
-                      <p className="text-xs font-medium text-slate-600">
-                        {t.hero.profileCard.location} • {t.hero.profileCard.honors}
-                      </p>
-                    </div>
-                  </div>
+              {/* Center Column: Bottom-anchored cutout portrait (no frame) */}
+              <div className="order-1 lg:order-2 flex justify-center items-end self-end -mb-[1px]">
+                <img
+                  src="/images/ranim-hero-cutout.png?v=2"
+                  alt="Ranim Toumi"
+                  className="hero-cutout-img w-[290px] sm:w-[360px] lg:w-full lg:max-w-[455px] h-auto max-h-[64vh] lg:max-h-[760px] object-contain object-bottom select-none pointer-events-none drop-shadow-[0_14px_30px_rgba(52,43,56,0.08)]"
+                />
+              </div>
 
-                  <ul className="mt-5 space-y-2.5 border-t border-slate-100 pt-5">
-                    {t.hero.profileCard.pillars.map((pillar) => (
-                      <li
-                        key={pillar}
-                        className="flex items-start gap-2.5 rounded-xl bg-slate-50 px-3.5 py-2.5 text-xs font-semibold text-slate-800 sm:text-sm"
-                      >
-                        <span
-                          className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-teal-600"
-                          aria-hidden="true"
-                        />
-                        <span>{pillar}</span>
-                      </li>
-                    ))}
-                  </ul>
-
-                  <div className="mt-5 flex flex-wrap gap-2.5 border-t border-slate-100 pt-4">
-                    <a
-                      href="https://www.linkedin.com/in/ranim-toumi"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-100"
-                    >
-                      <Linkedin className="h-3.5 w-3.5 text-teal-700" aria-hidden="true" />
-                      <span>LinkedIn</span>
-                    </a>
-                    <a
-                      href="https://github.com/hamtun24"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-100"
-                    >
-                      <Code2 className="h-3.5 w-3.5 text-teal-700" aria-hidden="true" />
-                      <span>GitHub</span>
-                    </a>
-                    <a
-                      href="mailto:ranimtoumi.digital@gmail.com"
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-100"
-                    >
-                      <Mail className="h-3.5 w-3.5 text-teal-700" aria-hidden="true" />
-                      <span>Email</span>
-                    </a>
-                  </div>
-                </div>
-              </aside>
-            </div>
-
-            {/* Key stats */}
-            <div className="mt-12 grid gap-4 sm:grid-cols-3">
-              {t.hero.stats.map((stat) => (
+              {/* Right Column: Spinning asterisk + Italic rose tagline + stats */}
+              <div className="order-3 flex flex-col lg:items-end lg:text-end space-y-5 lg:pb-24">
                 <div
-                  key={stat.label}
-                  className="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs"
+                  className="text-[40px] leading-none text-[#b86670] spin-slow select-none"
+                  aria-hidden="true"
                 >
-                  <p className="text-2xl font-extrabold text-teal-700 sm:text-3xl">
-                    {stat.value}
-                  </p>
-                  <p className="mt-1 text-sm font-medium text-slate-700">
-                    {stat.label}
-                  </p>
+                  ✳
                 </div>
+                <p
+                  className="text-[28px] sm:text-[32px] leading-[1.08] text-[#b86670] max-w-[260px]"
+                  style={{
+                    fontFamily: isRtl ? "var(--font-arabic)" : "var(--font-serif)",
+                    fontStyle: isRtl ? "normal" : "italic",
+                    fontWeight: isRtl ? 700 : 400,
+                  }}
+                >
+                  {t.hero.rightTagline}
+                </p>
+                <a
+                  href="#contact"
+                  className="inline-flex items-center gap-2 text-[14px] font-medium text-[#342b38] border-b border-[#342b38]/40 pb-1 hover:text-[#7061ac] hover:border-[#7061ac] transition-colors"
+                >
+                  <span>{t.hero.rightCta}</span>
+                  <ForwardArrow className="w-4 h-4" aria-hidden="true" />
+                </a>
+
+                <div className="grid grid-cols-2 gap-6 pt-3 w-full max-w-[260px]">
+                  {t.hero.stats.map((stat) => (
+                    <div key={stat.label} className="text-start lg:text-end">
+                      <p className="text-[32px] sm:text-[36px] font-medium tracking-[-0.045em] text-[#7061ac] leading-none">
+                        {stat.value}
+                      </p>
+                      <p className="text-[10px] tracking-[0.06em] uppercase text-[#827184] leading-snug mt-1.5" style={{ fontFamily: isRtl ? "var(--font-arabic)" : "var(--font-mono)" }}>
+                        {stat.label}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Bottom Hero Bar */}
+          <div className="container-editorial relative z-20 flex items-center justify-between gap-4 py-4 hairline-t bg-gradient-to-t from-white/35 to-transparent backdrop-blur-[4px]">
+            <div className="text-[10px] tracking-[0.14em] uppercase text-[#615365]" style={{ fontFamily: isRtl ? "var(--font-arabic)" : "var(--font-mono)" }}>
+              <span className="font-semibold text-[#342b38]">{t.hero.bottomLeftTop}</span>
+              <span className="mx-2 text-[#b86670]">/</span>
+              <span>{t.hero.bottomLeftSub}</span>
+            </div>
+            <a
+              href="#about"
+              className="hidden sm:inline-flex items-center gap-1.5 tag-mono !text-[#615365] hover:!text-[#342b38] transition-colors"
+            >
+              <span>{t.hero.scrollLabel}</span>
+              <ArrowDown className="w-3 h-3" aria-hidden="true" />
+            </a>
+            <span className="tag-mono !text-[#827184]">{t.hero.bottomRight}</span>
+          </div>
+        </section>
+
+        {/* ======================== MARQUEE STRIP ======================== */}
+        <section
+          aria-label={t.marquee.eyebrow}
+          className="relative z-10 py-6 border-y border-white/60 overflow-hidden"
+          style={{
+            background: "linear-gradient(140deg, rgba(255,255,255,0.48), rgba(255,255,255,0.22))",
+            backdropFilter: "blur(14px)",
+          }}
+        >
+          <p className="tag-mono text-center mb-4 px-4">{t.marquee.eyebrow}</p>
+          <div className="overflow-hidden">
+            <div className="marquee-track items-center gap-12">
+              {[...t.marquee.items, ...t.marquee.items].map((brand, idx) => (
+                <span
+                  key={`${brand}-${idx}`}
+                  className="inline-flex items-center gap-12 whitespace-nowrap text-[22px] sm:text-[26px] text-[#342b38]/75 tracking-[-0.02em]"
+                  style={{
+                    fontFamily: isRtl ? "var(--font-arabic)" : "var(--font-serif)",
+                    fontStyle: idx % 2 === 1 && !isRtl ? "italic" : "normal",
+                  }}
+                >
+                  <span>{brand}</span>
+                  <span className="text-[#b86670]/60 text-[14px]" aria-hidden="true">
+                    ✦
+                  </span>
+                </span>
               ))}
             </div>
           </div>
         </section>
 
-        {/* 2. FEATURED CASE STUDY: JAWEBNI */}
-        <section id="projet-phare" className="py-16 sm:py-20">
-          <div className="mx-auto max-w-6xl px-4 sm:px-6">
-            <div className="overflow-hidden rounded-3xl bg-slate-950 p-6 text-slate-100 shadow-xl sm:p-10 lg:p-12">
-              <div className="flex flex-wrap items-center justify-between gap-4">
-                <span className="inline-flex items-center gap-2 rounded-full bg-teal-500/15 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-teal-300">
-                  <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                  {t.featured.eyebrow}
-                </span>
-                <span className="text-sm font-medium text-slate-300">
-                  {t.featured.subtitle}
-                </span>
+        {/* ======================== ABOUT ======================== */}
+        <section id="about" className="section-pad relative z-10">
+          <div className="container-editorial">
+            <div className="mb-12 reveal">
+              <p className="tag-mono mb-3">{t.about.eyebrow}</p>
+              <h2 className="display-h2">
+                {t.about.titleStart}{" "}
+                <span className="font-editorial-italic">{t.about.titleAccent}</span>
+              </h2>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-[1fr_320px_1fr] gap-10 lg:gap-12 items-center">
+              {/* Left: Bio + PDF Button */}
+              <div className="space-y-6 reveal">
+                <p className="text-[16px] text-[#615365] leading-[1.72]">
+                  {t.about.bio}
+                </p>
+                <a href={t.cvHref} download className="btn-outline-glass">
+                  <span>{t.about.cvButton}</span>
+                  <Download className="w-4 h-4 text-[#7061ac]" aria-hidden="true" />
+                </a>
               </div>
 
-              <div className="mt-5 grid items-start gap-8 lg:grid-cols-12">
-                <div className="lg:col-span-7">
-                  <h2 className="text-2xl font-bold tracking-tight text-white sm:text-4xl">
-                    {t.featured.title}
-                  </h2>
+              {/* Center: Flippable Hanging Creator ID Card */}
+              <div className="reveal flex justify-center w-full">
+                <CreatorIdCard card={t.about.idCard} isRtl={isRtl} />
+              </div>
 
-                  <p className="mt-4 text-base leading-relaxed text-slate-300 sm:text-lg">
-                    {t.featured.description}
+              {/* Right: Divider-separated facts */}
+              <div className="reveal">
+                <p className="tag-mono mb-4">{t.about.factsTitle}</p>
+                <dl className="divide-y divide-[#927e9f]/18 border-y border-[#927e9f]/18">
+                  {t.about.facts.map((fact) => (
+                    <div
+                      key={fact.label}
+                      className="py-3.5 flex items-baseline justify-between gap-4"
+                    >
+                      <dt className="text-[12.5px] text-[#827184] shrink-0">
+                        {fact.label}
+                      </dt>
+                      <dd className="text-[13.5px] font-medium text-[#342b38] text-end">
+                        {fact.value}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            </div>
+
+            {/* Centered italic violet quote */}
+            <blockquote
+              className="mt-16 max-w-2xl mx-auto text-center text-[24px] sm:text-[30px] leading-[1.28] text-[#7061ac] reveal"
+              style={{
+                fontFamily: isRtl ? "var(--font-arabic)" : "var(--font-serif)",
+                fontStyle: isRtl ? "normal" : "italic",
+                fontWeight: isRtl ? 600 : 400,
+              }}
+            >
+              {t.about.quote}
+            </blockquote>
+          </div>
+        </section>
+
+        {/* ======================== SELECTED WORK CAROUSEL ======================== */}
+        <section id="work" className="section-pad relative z-10">
+          <div className="container-editorial">
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10 reveal">
+              <div>
+                <p className="tag-mono mb-3">{t.work.eyebrow}</p>
+                <h2 className="display-h2">
+                  {t.work.titleStart}{" "}
+                  <span className="font-editorial-italic">{t.work.titleAccent}</span>
+                </h2>
+              </div>
+              <p className="text-[15px] text-[#615365] max-w-md leading-relaxed">
+                {t.work.subtitle}
+              </p>
+            </div>
+
+            {/* 36px Glass Carousel Stage */}
+            <div className="glass-panel rounded-[36px] p-6 sm:p-8 lg:p-11 reveal">
+              <div className="grid grid-cols-1 lg:grid-cols-[1.08fr_0.92fr] gap-8 lg:gap-10 items-center">
+                {/* Left Slide Info */}
+                <div className="space-y-5">
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <span className="tag-mono">{currentSlide.tag}</span>
+                    {currentSlide.metric && (
+                      <span
+                        className="px-3 py-1 rounded-full text-[11px] font-medium text-[#7061ac] border border-white/80"
+                        style={{
+                          background: "linear-gradient(140deg, rgba(243,237,255,0.9), rgba(221,211,240,0.75))",
+                        }}
+                      >
+                        {currentSlide.metric}
+                      </span>
+                    )}
+                  </div>
+
+                  <div>
+                    <h3 className="text-[28px] sm:text-[36px] font-medium tracking-[-0.04em] leading-[1.08] text-[#342b38]">
+                      {currentSlide.title}
+                    </h3>
+                    <p className="text-[13.5px] text-[#827184] mt-2">
+                      {currentSlide.organization} · {currentSlide.period}
+                    </p>
+                  </div>
+
+                  <p className="text-[15px] text-[#615365] leading-relaxed">
+                    {currentSlide.summary}
                   </p>
 
-                  {/* Supported Languages */}
-                  <div className="mt-5 flex flex-wrap items-center gap-2">
-                    <Globe className="h-4 w-4 text-teal-300" aria-hidden="true" />
-                    {t.featured.languagesSupported.map((l) => (
-                      <span
-                        key={l}
-                        className="rounded-md border border-slate-700 bg-slate-900 px-2.5 py-1 text-xs font-medium text-slate-200"
+                  <ul className="space-y-2.5">
+                    {currentSlide.bullets.map((b, i) => (
+                      <li
+                        key={i}
+                        className="flex items-start gap-2.5 text-[14px] text-[#342b38] leading-snug"
                       >
-                        {l}
+                        <span className="mt-1 w-4 h-4 rounded-full bg-[#e4dced] flex items-center justify-center shrink-0">
+                          <Check className="w-2.5 h-2.5 text-[#7061ac]" aria-hidden="true" />
+                        </span>
+                        <span>{b}</span>
+                      </li>
+                    ))}
+                  </ul>
+
+                  <div className="flex flex-wrap gap-2 pt-1">
+                    {currentSlide.tools.map((tool) => (
+                      <span
+                        key={tool}
+                        className="px-3 py-1 rounded-full text-[11.5px] font-medium text-[#615365] bg-white/65 border border-white/80"
+                      >
+                        {tool}
                       </span>
                     ))}
                   </div>
+
+                  {(currentSlide.liveUrl || currentSlide.codeUrl) && (
+                    <div className="flex flex-wrap gap-3 pt-2">
+                      {currentSlide.liveUrl && (
+                        <a
+                          href={currentSlide.liveUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="btn-primary-glass"
+                        >
+                          <span>{t.work.liveLabel}</span>
+                          <ExternalLink className="w-4 h-4" aria-hidden="true" />
+                        </a>
+                      )}
+                      {currentSlide.codeUrl && (
+                        <a
+                          href={currentSlide.codeUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="btn-outline-glass"
+                        >
+                          <Github className="w-4 h-4" aria-hidden="true" />
+                          <span>{t.work.codeLabel}</span>
+                        </a>
+                      )}
+                    </div>
+                  )}
                 </div>
 
-                <div className="lg:col-span-5">
-                  <JawebniPreview />
-                </div>
-              </div>
-
-              {/* 3 Pillars */}
-              <div className="mt-8 grid gap-5 lg:grid-cols-3">
-                {t.featured.pillars.map((pillar) => (
-                  <div
-                    key={pillar.title}
-                    className="rounded-2xl border border-slate-800 bg-slate-900/80 p-5"
-                  >
-                    <h3 className="text-base font-bold text-teal-300">
-                      {pillar.title}
-                    </h3>
-                    <ul className="mt-3 space-y-2 text-sm text-slate-300">
-                      {pillar.points.map((pt) => (
-                        <li key={pt} className="flex gap-2">
-                          <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-teal-400" />
-                          <span>{pt}</span>
-                        </li>
-                      ))}
-                    </ul>
+                {/* Right Slide Visual Card */}
+                <div
+                  className={`${PASTEL_TONE[currentSlide.tone]} rounded-[26px] p-4 sm:p-5 min-h-[300px] sm:min-h-[360px] flex flex-col justify-between transition-all duration-300`}
+                >
+                  <div className="flex items-center justify-between mb-3 px-1">
+                    <span className={`text-[11px] font-semibold uppercase tracking-[0.12em] ${PASTEL_ACCENT[currentSlide.tone]}`} style={{ fontFamily: isRtl ? "var(--font-arabic)" : "var(--font-mono)" }}>
+                      {String(activeSlide + 1).padStart(2, "0")} / {String(totalSlides).padStart(2, "0")}
+                    </span>
+                    <span className="text-[11px] font-medium text-[#615365]">
+                      {currentSlide.category}
+                    </span>
                   </div>
-                ))}
+
+                  {currentSlide.isFeatured ? (
+                    <div className="flex-1">
+                      <JawebniPreview />
+                    </div>
+                  ) : (
+                    <div className="flex-1 rounded-[18px] overflow-hidden border border-white/80 bg-white/75 flex items-center justify-center p-2">
+                      <img
+                        src={currentSlide.image}
+                        alt={currentSlide.imageAlt ?? currentSlide.title}
+                        className="w-full h-full max-h-[290px] object-contain rounded-[12px]"
+                      />
+                    </div>
+                  )}
+                </div>
               </div>
 
-              {/* Links */}
-              <div className="mt-8 flex flex-wrap gap-4">
-                <a
-                  href={t.featured.liveUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-xl bg-teal-500 px-5 py-3 text-sm font-bold text-slate-950 transition-colors hover:bg-teal-400"
-                >
-                  <span>{t.featured.liveLabel}</span>
-                  <ExternalLink className="h-4 w-4" aria-hidden="true" />
-                </a>
-                <a
-                  href={t.featured.codeUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-900 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-slate-800"
-                >
-                  <Code2 className="h-4 w-4" aria-hidden="true" />
-                  <span>{t.featured.codeLabel}</span>
-                </a>
+              {/* Carousel Controls + Expanding Pagination Dots */}
+              <div className="mt-8 pt-6 border-t border-[#927e9f]/16 flex flex-wrap items-center justify-between gap-4">
+                <div className="flex items-center gap-2" role="tablist" aria-label="Slides">
+                  {t.work.slides.map((slide, idx) => {
+                    const active = idx === activeSlide;
+                    return (
+                      <button
+                        key={slide.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={active}
+                        aria-label={slide.title}
+                        onClick={() => setActiveSlide(idx)}
+                        className={`h-2.5 rounded-full transition-all duration-300 cursor-pointer ${
+                          active ? "w-9" : "w-2.5 bg-[#927e9f]/35 hover:bg-[#7061ac]/60"
+                        }`}
+                        style={
+                          active ? { background: "var(--accent-grad)" } : undefined
+                        }
+                      />
+                    );
+                  })}
+                </div>
+
+                <div className="flex items-center gap-2.5">
+                  <button
+                    type="button"
+                    onClick={prevSlide}
+                    aria-label={t.work.prevLabel}
+                    className="btn-outline-glass !p-3 !rounded-[12px]"
+                  >
+                    <BackArrow className="w-4 h-4" aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={nextSlide}
+                    aria-label={t.work.nextLabel}
+                    className="btn-primary-glass !p-3 !rounded-[12px]"
+                  >
+                    <ForwardArrow className="w-4 h-4" aria-hidden="true" />
+                  </button>
+                </div>
               </div>
             </div>
           </div>
         </section>
 
-        {/* 3. PROJECTS BY DISCIPLINE */}
-        <section id="projets" className="border-t border-slate-200 bg-white py-16 sm:py-20">
-          <div className="mx-auto max-w-6xl px-4 sm:px-6">
-            <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
-              <div>
-                <p className="text-xs font-bold uppercase tracking-wider text-teal-700">
-                  {t.projects.eyebrow}
-                </p>
-                <h2 className="mt-2 text-3xl font-bold tracking-tight text-slate-950">
-                  {t.projects.title}
-                </h2>
-                <p className="mt-2 max-w-2xl text-slate-600">
-                  {t.projects.subtitle}
-                </p>
-              </div>
+        {/* ======================== EXPERTISE (PERIODIC TILES + INSPECTOR) ======================== */}
+        <ExpertiseSection content={t.expertise} isRtl={isRtl} />
 
-              {/* Filter Tabs */}
-              <div
-                role="group"
-                aria-label={t.projects.title}
-                className="flex flex-wrap gap-2"
-              >
-                {t.projects.filters.map((filter) => (
-                  <button
-                    key={filter.id}
-                    type="button"
-                    aria-pressed={activeFilter === filter.id}
-                    onClick={() => setActiveFilter(filter.id)}
-                    className={`rounded-lg px-3.5 py-2 text-sm font-semibold transition-colors ${
-                      activeFilter === filter.id
-                        ? "bg-slate-900 text-white"
-                        : "border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100"
-                    }`}
-                  >
-                    {filter.label}
-                  </button>
-                ))}
-              </div>
+        {/* ======================== WHY WORK WITH ME (2 AUDIENCE CARDS) ======================== */}
+        <section className="section-pad relative z-10">
+          <div className="container-editorial">
+            <div className="mb-10 reveal">
+              <p className="tag-mono mb-3">{t.audience.eyebrow}</p>
+              <h2 className="display-h2">
+                {t.audience.titleStart}{" "}
+                <span className="font-editorial-italic">{t.audience.titleAccent}</span>
+              </h2>
             </div>
 
-            <div className="mt-10 grid gap-6 md:grid-cols-2">
-              {filteredProjects.map((project) => (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {t.audience.cards.map((card) => (
                 <article
-                  key={project.id}
-                  className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-slate-50/70 p-6 transition-shadow hover:shadow-md"
+                  key={card.id}
+                  className={`${
+                    card.tone === "peach" ? "pastel-tile-1" : "pastel-tile-2"
+                  } lift-card reveal rounded-[24px] p-7 sm:p-9 flex flex-col justify-between gap-7`}
                 >
-                  <div>
-                    <div className="mb-5 overflow-hidden rounded-xl border border-slate-200 bg-white">
-                      <img
-                        src={project.image}
-                        alt={project.imageAlt}
-                        className="aspect-[16/8.5] w-full object-cover"
-                        loading="lazy"
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between gap-3">
+                      <span
+                        className={`text-[11px] font-medium ${
+                          card.tone === "peach" ? "text-[#a7685b]" : "text-[#6e5ca8]"
+                        }`}
+                      >
+                        {card.subtitle}
+                      </span>
+                      <Sparkles
+                        className={`w-5 h-5 ${
+                          card.tone === "peach" ? "text-[#a7685b]" : "text-[#6e5ca8]"
+                        }`}
+                        aria-hidden="true"
                       />
                     </div>
-
-                    <div className="flex items-center justify-between gap-3">
-                      <span className="inline-flex items-center gap-1.5 rounded-md bg-teal-50 px-2.5 py-1 text-xs font-semibold text-teal-800">
-                        {CATEGORY_ICONS[project.category]}
-                        <span>{project.organization}</span>
-                      </span>
-                      <span className="text-xs font-medium text-slate-600">
-                        {project.period}
-                      </span>
-                    </div>
-
-                    <h3 className="mt-4 text-xl font-bold text-slate-950">
-                      {project.title}
+                    <h3 className="text-[28px] sm:text-[34px] font-medium tracking-[-0.04em] leading-[1.08] text-[#342b38]">
+                      {card.title}
                     </h3>
-
-                    <p className="mt-2.5 text-sm leading-relaxed text-slate-700">
-                      {project.summary}
+                    <p className="text-[15px] text-[#615365] leading-relaxed">
+                      {card.description}
                     </p>
-
-                    {project.highlight && (
-                      <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-900">
-                        <Award className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>{project.highlight}</span>
-                      </p>
-                    )}
+                    <div className="flex flex-wrap gap-2 pt-2">
+                      {card.pills.map((pill) => (
+                        <span
+                          key={pill}
+                          className="px-3 py-1.5 rounded-full text-[11.5px] font-medium bg-white/75 text-[#342b38] border border-white/85"
+                        >
+                          {pill}
+                        </span>
+                      ))}
+                    </div>
                   </div>
 
-                  <ul className="mt-5 flex flex-wrap gap-2 border-t border-slate-200 pt-4">
-                    {project.tools.map((tool) => (
-                      <li
-                        key={tool}
-                        className="rounded-md border border-slate-200 bg-white px-2.5 py-1 font-mono text-xs text-slate-800"
-                      >
-                        {tool}
-                      </li>
-                    ))}
-                  </ul>
+                  <div>
+                    <a
+                      href={card.href}
+                      className="inline-flex items-center gap-2 text-[14px] font-medium text-[#342b38] hover:text-[#7061ac] transition-colors"
+                    >
+                      <span>{card.cta}</span>
+                      <ForwardArrow className="w-4 h-4" aria-hidden="true" />
+                    </a>
+                  </div>
                 </article>
               ))}
             </div>
           </div>
         </section>
 
-        {/* 4. SKILLS */}
-        <section id="competences" className="border-t border-slate-200 bg-slate-50 py-16 sm:py-20">
-          <div className="mx-auto max-w-6xl px-4 sm:px-6">
-            <p className="text-xs font-bold uppercase tracking-wider text-teal-700">
-              {t.skills.eyebrow}
-            </p>
-            <h2 className="mt-2 text-3xl font-bold tracking-tight text-slate-950">
-              {t.skills.title}
-            </h2>
-            <p className="mt-2 max-w-2xl text-slate-600">{t.skills.subtitle}</p>
-
-            <div className="mt-10 grid gap-6 md:grid-cols-2">
-              {t.skills.groups.map((group) => (
+        {/* ======================== CREATIVE HEART (EASEL ILLUSTRATION) ======================== */}
+        <section className="section-pad relative z-10 overflow-x-clip">
+          <div className="container-editorial">
+            <div className="grid grid-cols-1 lg:grid-cols-[1.18fr_0.92fr] gap-10 lg:gap-14 items-center">
+              {/* Left: Isolated digital easel illustration */}
+              <div className="relative flex justify-center reveal">
+                {/* Soft pastel ambient glow behind figure */}
                 <div
-                  key={group.id}
-                  className="rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs"
+                  className="absolute inset-8 rounded-full opacity-55 blur-3xl pointer-events-none"
+                  style={{
+                    background:
+                      "radial-gradient(circle at 40% 45%, rgba(233,192,175,0.65), transparent 62%), radial-gradient(circle at 72% 55%, rgba(161,147,206,0.5), transparent 60%)",
+                  }}
+                  aria-hidden="true"
+                />
+                <div className="relative w-full max-w-[560px]">
+                  <img
+                    src="/images/ranim-creative-easel.png?v=2"
+                    alt={t.creative.imageAlt}
+                    className="relative z-10 w-full h-auto object-contain select-none"
+                    style={{
+                      filter: "drop-shadow(0 18px 28px rgba(74, 58, 86, 0.08))",
+                    }}
+                  />
+                  {/* Soft elliptical natural floor shadow */}
+                  <div
+                    className="mx-auto -mt-5 h-6 w-[72%] rounded-full pointer-events-none"
+                    style={{
+                      background:
+                        "radial-gradient(ellipse at center, rgba(74,58,86,0.16) 0%, rgba(74,58,86,0.05) 55%, transparent 78%)",
+                    }}
+                    aria-hidden="true"
+                  />
+                </div>
+              </div>
+
+              {/* Right: Editorial story + signature */}
+              <div className="space-y-6 reveal">
+                <p className="tag-mono">{t.creative.eyebrow}</p>
+                <h2 className="display-h2">
+                  {t.creative.titleStart}{" "}
+                  <span className="font-editorial-italic block sm:inline">
+                    {t.creative.titleAccent}
+                  </span>
+                </h2>
+                <div className="space-y-4 max-w-lg">
+                  {t.creative.paragraphs.map((para, idx) => (
+                    <p
+                      key={idx}
+                      className="text-[15.5px] text-[#615365] leading-[1.75]"
+                    >
+                      {para}
+                    </p>
+                  ))}
+                </div>
+                <p
+                  className="text-[54px] sm:text-[66px] leading-none text-[#b86670] pt-2 select-none"
+                  style={{
+                    fontFamily: isRtl ? "var(--font-arabic)" : "var(--font-serif)",
+                    fontStyle: isRtl ? "normal" : "italic",
+                    fontWeight: isRtl ? 700 : 400,
+                  }}
                 >
-                  <div className="flex items-center gap-2.5">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-50">
-                      {SKILL_ICONS[group.id]}
+                  {t.creative.signature}
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ======================== JOURNEY & EDUCATION (ASYMMETRIC) ======================== */}
+        <section className="section-pad relative z-10">
+          <div className="container-editorial">
+            <div className="grid grid-cols-1 lg:grid-cols-[0.95fr_1.25fr] gap-12 items-start">
+              {/* Left editorial narrative + languages + interests + signature */}
+              <div className="space-y-8 reveal lg:sticky lg:top-28">
+                <div>
+                  <p className="tag-mono mb-3">{t.journey.eyebrow}</p>
+                  <h2 className="display-h2">
+                    {t.journey.titleStart}{" "}
+                    <span className="font-editorial-italic">{t.journey.titleAccent}</span>
+                  </h2>
+                </div>
+                <p className="text-[15.5px] text-[#615365] leading-[1.72] max-w-md">
+                  {t.journey.intro}
+                </p>
+
+                {/* Languages */}
+                <div className="glass-panel-soft rounded-[20px] p-5 max-w-md">
+                  <p className="tag-mono mb-3">{t.journey.languagesTitle}</p>
+                  <div className="space-y-2.5">
+                    {t.journey.languages.map((l) => (
+                      <div key={l.name} className="flex items-center justify-between text-[13.5px]">
+                        <span className="font-medium text-[#342b38]">{l.name}</span>
+                        <span className="text-[#615365]">{l.level}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Interests */}
+                <div>
+                  <p className="tag-mono mb-3">{t.journey.interestsTitle}</p>
+                  <div className="flex flex-wrap gap-2">
+                    {t.journey.interests.map((interest) => (
+                      <span
+                        key={interest}
+                        className="px-3.5 py-1.5 rounded-full text-[12px] text-[#615365] bg-white/65 border border-white/80"
+                      >
+                        {interest}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Large editorial italic rose signature */}
+                <p
+                  className="text-[52px] sm:text-[64px] leading-none text-[#b86670] pt-2 select-none"
+                  style={{
+                    fontFamily: isRtl ? "var(--font-arabic)" : "var(--font-serif)",
+                    fontStyle: isRtl ? "normal" : "italic",
+                    fontWeight: isRtl ? 700 : 400,
+                  }}
+                >
+                  {t.journey.signature}
+                </p>
+              </div>
+
+              {/* Right: Experience & Education Timeline */}
+              <div className="space-y-8 reveal">
+                <div className="glass-panel rounded-[26px] p-6 sm:p-8">
+                  <p className="tag-mono mb-5">{t.journey.experiencesTitle}</p>
+                  <div className="divide-y divide-[#927e9f]/16">
+                    {t.journey.experiences.map((exp) => (
+                      <div key={`${exp.company}-${exp.period}`} className="py-4 first:pt-0 last:pb-0">
+                        <div className="flex flex-wrap items-baseline justify-between gap-2">
+                          <h3 className="text-[17px] font-medium text-[#342b38]">
+                            {exp.company}
+                          </h3>
+                          <span
+                            className="text-[10.5px] text-[#7061ac]"
+                            style={{ fontFamily: isRtl ? "var(--font-arabic)" : "var(--font-mono)" }}
+                          >
+                            {exp.period}
+                          </span>
+                        </div>
+                        <p className="text-[13px] font-medium text-[#b86670] mt-0.5">
+                          {exp.role}
+                        </p>
+                        <p className="text-[13.5px] text-[#615365] mt-1.5 leading-relaxed">
+                          {exp.summary}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="glass-panel-soft rounded-[26px] p-6 sm:p-8">
+                  <p className="tag-mono mb-5">{t.journey.educationTitle}</p>
+                  <div className="divide-y divide-[#927e9f]/16">
+                    {t.journey.education.map((edu) => (
+                      <div key={edu.title} className="py-3.5 first:pt-0 last:pb-0">
+                        <div className="flex flex-wrap items-baseline justify-between gap-2">
+                          <h3 className="text-[15.5px] font-medium text-[#342b38]">
+                            {edu.title}
+                          </h3>
+                          <span
+                            className="text-[10.5px] text-[#827184]"
+                            style={{ fontFamily: isRtl ? "var(--font-arabic)" : "var(--font-mono)" }}
+                          >
+                            {edu.period}
+                          </span>
+                        </div>
+                        <p className="text-[13px] text-[#615365] mt-0.5">
+                          {edu.school}
+                          {edu.note && (
+                            <span className="text-[#7061ac] font-medium"> · {edu.note}</span>
+                          )}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ======================== SYSTEMS / JAWEBNI DEEP DIVE ======================== */}
+        <section id="systems" className="section-pad relative z-10">
+          <div className="container-editorial">
+            <div className="max-w-2xl mb-12 reveal">
+              <p className="tag-mono mb-3">{t.systems.eyebrow}</p>
+              <h2 className="display-h2">
+                {t.systems.titleStart}{" "}
+                <span className="font-editorial-italic">{t.systems.titleAccent}</span>
+              </h2>
+              <p className="text-[15.5px] text-[#615365] mt-4 leading-relaxed">
+                {t.systems.subtitle}
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-5 reveal">
+              {t.systems.cards.map((card) => (
+                <article
+                  key={card.index}
+                  className={`${PASTEL_TONE[card.tone]} lift-card rounded-[24px] p-7 flex flex-col justify-between gap-6`}
+                >
+                  <div>
+                    <div className="flex items-center justify-between mb-5">
+                      <span
+                        className={`text-[11px] font-semibold tracking-[0.14em] ${PASTEL_ACCENT[card.tone]}`}
+                        style={{ fontFamily: "var(--font-mono)" }}
+                      >
+                        {card.index}
+                      </span>
+                      <span className="text-[11px] font-medium text-[#615365] bg-white/70 px-3 py-1 rounded-full border border-white/80">
+                        {card.metric}
+                      </span>
                     </div>
-                    <h3 className="text-lg font-bold text-slate-950">
-                      {group.title}
+                    <h3 className="text-[22px] font-medium tracking-[-0.03em] text-[#342b38] leading-tight">
+                      {card.title}
                     </h3>
+                    <p className="text-[14px] text-[#615365] mt-3 leading-relaxed">
+                      {card.description}
+                    </p>
                   </div>
 
-                  <ul className="mt-4 flex flex-wrap gap-2">
-                    {group.items.map((item) => (
-                      <li
-                        key={item}
-                        className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-sm font-medium text-slate-800"
+                  <div className="flex flex-wrap gap-2">
+                    {card.tags.map((tag) => (
+                      <span
+                        key={tag}
+                        className="px-2.5 py-1 rounded-full text-[11px] font-medium text-[#342b38] bg-white/70 border border-white/80"
                       >
-                        {item}
-                      </li>
+                        {tag}
+                      </span>
                     ))}
-                  </ul>
-                </div>
+                  </div>
+                </article>
               ))}
             </div>
-          </div>
-        </section>
 
-        {/* 5. EXPERIENCE & EDUCATION TIMELINE */}
-        <section id="parcours" className="border-t border-slate-200 bg-white py-16 sm:py-20">
-          <div className="mx-auto max-w-6xl px-4 sm:px-6">
-            <p className="text-xs font-bold uppercase tracking-wider text-teal-700">
-              {t.timeline.eyebrow}
-            </p>
-            <h2 className="mt-2 text-3xl font-bold tracking-tight text-slate-950">
-              {t.timeline.title}
-            </h2>
-
-            <div className="mt-10 grid gap-10 lg:grid-cols-12">
-              {/* Experiences */}
-              <div className="lg:col-span-7">
-                <h3 className="flex items-center gap-2 text-lg font-bold text-slate-950">
-                  <Briefcase className="h-5 w-5 text-teal-700" aria-hidden="true" />
-                  <span>{t.timeline.experienceTitle}</span>
-                </h3>
-
-                <ol className="mt-6 space-y-6 border-s-2 border-slate-200 ps-5">
-                  {t.timeline.experiences.map((exp) => (
-                    <li key={`${exp.company}-${exp.period}`} className="relative">
-                      <span
-                        className="absolute -start-[27px] top-1.5 h-3 w-3 rounded-full border-2 border-white bg-teal-700"
-                        aria-hidden="true"
-                      />
-                      <p className="text-xs font-semibold uppercase tracking-wide text-teal-700">
-                        {exp.period}
-                      </p>
-                      <h4 className="mt-1 text-base font-bold text-slate-950">
-                        {exp.role}{" "}
-                        <span className="font-medium text-slate-600">
-                          — {exp.company}
-                        </span>
-                      </h4>
-                      <ul className="mt-2 space-y-1 text-sm text-slate-700">
-                        {exp.bullets.map((b) => (
-                          <li key={b}>{b}</li>
-                        ))}
-                      </ul>
-                    </li>
-                  ))}
-                </ol>
-              </div>
-
-              {/* Education & Languages */}
-              <div className="space-y-8 lg:col-span-5">
-                <div>
-                  <h3 className="flex items-center gap-2 text-lg font-bold text-slate-950">
-                    <GraduationCap className="h-5 w-5 text-teal-700" aria-hidden="true" />
-                    <span>{t.timeline.educationTitle}</span>
-                  </h3>
-                  <div className="mt-5 space-y-4">
-                    {t.timeline.education.map((edu) => (
-                      <div
-                        key={edu.title}
-                        className="rounded-xl border border-slate-200 bg-slate-50 p-4"
-                      >
-                        <p className="text-xs font-semibold text-teal-700">
-                          {edu.period}
-                        </p>
-                        <h4 className="mt-1 text-sm font-bold text-slate-950">
-                          {edu.title}
-                        </h4>
-                        <p className="mt-0.5 text-xs text-slate-600">
-                          {edu.school}
-                          {edu.note ? ` • ${edu.note}` : ""}
-                        </p>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                <div>
-                  <h3 className="flex items-center gap-2 text-lg font-bold text-slate-950">
-                    <Globe className="h-5 w-5 text-teal-700" aria-hidden="true" />
-                    <span>{t.timeline.languagesTitle}</span>
-                  </h3>
-                  <ul className="mt-4 space-y-2">
-                    {t.timeline.languages.map((item) => (
-                      <li
-                        key={item.name}
-                        className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm"
-                      >
-                        <span className="font-bold text-slate-900">{item.name}</span>
-                        <span className="text-slate-700">{item.level}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+            <div className="mt-12 text-center space-y-6 reveal">
+              <p className="text-[26px] sm:text-[34px] font-medium tracking-[-0.035em] text-[#342b38]">
+                {t.systems.summaryLead}
+                <span className="font-editorial-italic">{t.systems.summaryAccent}</span>
+              </p>
+              <div className="flex flex-wrap justify-center gap-3">
+                <a
+                  href={t.systems.liveUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="btn-primary-glass"
+                >
+                  <span>{t.systems.liveLabel}</span>
+                  <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+                </a>
+                <a
+                  href={t.systems.codeUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="btn-outline-glass"
+                >
+                  <Github className="w-4 h-4" aria-hidden="true" />
+                  <span>{t.systems.codeLabel}</span>
+                </a>
               </div>
             </div>
           </div>
         </section>
 
-        {/* 6. CONTACT */}
-        <section id="contact" className="border-t border-slate-200 bg-slate-50 py-16 sm:py-20">
-          <div className="mx-auto max-w-6xl px-4 sm:px-6">
-            <div className="grid gap-10 lg:grid-cols-12">
-              <div className="lg:col-span-5">
-                <p className="text-xs font-bold uppercase tracking-wider text-teal-700">
-                  {t.contact.eyebrow}
-                </p>
-                <h2 className="mt-2 text-3xl font-bold tracking-tight text-slate-950">
-                  {t.contact.title}
+        {/* ======================== CONTACT ======================== */}
+        <section id="contact" className="section-pad relative z-10">
+          <div className="container-editorial">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-8 mb-10 reveal">
+              <div>
+                <p className="tag-mono mb-4">{t.contact.eyebrow}</p>
+                <h2 className="display-contact">
+                  {t.contact.titleStart}{" "}
+                  <span className="font-editorial-italic block">
+                    {t.contact.titleAccent}
+                  </span>
                 </h2>
-                <p className="mt-3 text-slate-700">{t.contact.subtitle}</p>
-
-                <dl className="mt-8 space-y-4">
-                  <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-4">
-                    <MapPin className="h-5 w-5 shrink-0 text-teal-700" aria-hidden="true" />
-                    <div>
-                      <dt className="text-xs font-semibold text-slate-500">
-                        {t.contact.locationLabel}
-                      </dt>
-                      <dd className="text-sm font-bold text-slate-900">
-                        {t.contact.locationValue}
-                      </dd>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4">
-                    <div className="flex items-center gap-3">
-                      <Mail className="h-5 w-5 shrink-0 text-teal-700" aria-hidden="true" />
-                      <div>
-                        <dt className="text-xs font-semibold text-slate-500">
-                          {t.contact.emailLabel}
-                        </dt>
-                        <dd className="text-sm font-bold text-slate-900">
-                          <a
-                            href="mailto:ranimtoumi.digital@gmail.com"
-                            className="hover:text-teal-700 hover:underline"
-                          >
-                            ranimtoumi.digital@gmail.com
-                          </a>
-                        </dd>
-                      </div>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={handleCopyEmail}
-                      aria-label={
-                        lang === "ar"
-                          ? "نسخ البريد الإلكتروني"
-                          : lang === "en"
-                            ? "Copy email address"
-                            : "Copier l'adresse email"
-                      }
-                      className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-100"
-                    >
-                      {copiedEmail ? (
-                        <>
-                          <Check className="h-3.5 w-3.5 text-teal-700" aria-hidden="true" />
-                          <span>{lang === "ar" ? "تم النسخ" : lang === "en" ? "Copied" : "Copié"}</span>
-                        </>
-                      ) : (
-                        <>
-                          <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-                          <span>{lang === "ar" ? "نسخ" : lang === "en" ? "Copy" : "Copier"}</span>
-                        </>
-                      )}
-                    </button>
-                  </div>
-
-                  <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-4">
-                    <Phone className="h-5 w-5 shrink-0 text-teal-700" aria-hidden="true" />
-                    <div>
-                      <dt className="text-xs font-semibold text-slate-500">
-                        {t.contact.phoneLabel}
-                      </dt>
-                      <dd className="text-sm font-bold text-slate-900" dir="ltr">
-                        <a
-                          href="tel:+21621816699"
-                          className="hover:text-teal-700 hover:underline"
-                        >
-                          +216 21 816 699
-                        </a>
-                      </dd>
-                    </div>
-                  </div>
-                </dl>
-
-                <div className="mt-6 flex flex-wrap gap-3">
-                  <a
-                    href="https://www.linkedin.com/in/ranim-toumi"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-900 hover:bg-slate-100"
-                  >
-                    <Linkedin className="h-4 w-4 text-teal-700" aria-hidden="true" />
-                    <span>LinkedIn</span>
-                  </a>
-                  <a
-                    href="https://github.com/hamtun24"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-900 hover:bg-slate-100"
-                  >
-                    <Code2 className="h-4 w-4 text-teal-700" aria-hidden="true" />
-                    <span>GitHub</span>
-                  </a>
-                </div>
               </div>
 
-              {/* Contact Form */}
-              <div className="lg:col-span-7">
-                <form
-                  onSubmit={handleSubmit}
-                  className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs sm:p-8"
+              {/* Spinning circular SAY HELLO SVG badge */}
+              <a
+                href={`mailto:${CONTACT_INFO.email}`}
+                aria-label={t.contact.primaryCta}
+                className="relative w-28 h-28 shrink-0 flex items-center justify-center group"
+              >
+                <svg
+                  viewBox="0 0 120 120"
+                  className="w-full h-full spin-very-slow text-[#7061ac]"
+                  aria-hidden="true"
                 >
-                  <div className="grid gap-5 sm:grid-cols-2">
-                    <div>
-                      <label
-                        htmlFor="contact-name"
-                        className="block text-sm font-semibold text-slate-900"
-                      >
-                        {t.contact.form.nameLabel}
-                      </label>
-                      <input
-                        id="contact-name"
-                        type="text"
-                        required
-                        value={name}
-                        onChange={(e) => setName(e.target.value)}
-                        placeholder={t.contact.form.namePlaceholder}
-                        className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400"
-                      />
-                    </div>
-
-                    <div>
-                      <label
-                        htmlFor="contact-email"
-                        className="block text-sm font-semibold text-slate-900"
-                      >
-                        {t.contact.form.emailLabel}
-                      </label>
-                      <input
-                        id="contact-email"
-                        type="email"
-                        required
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        placeholder={t.contact.form.emailPlaceholder}
-                        className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="mt-5">
-                    <label
-                      htmlFor="contact-subject"
-                      className="block text-sm font-semibold text-slate-900"
-                    >
-                      {t.contact.form.subjectLabel}
-                    </label>
-                    <select
-                      id="contact-subject"
-                      value={subjectIdx}
-                      onChange={(e) => setSubjectIdx(Number(e.target.value))}
-                      className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900"
-                    >
-                      {t.contact.form.subjects.map((subj, idx) => (
-                        <option key={subj} value={idx}>
-                          {subj}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <div className="mt-5">
-                    <label
-                      htmlFor="contact-message"
-                      className="block text-sm font-semibold text-slate-900"
-                    >
-                      {t.contact.form.messageLabel}
-                    </label>
-                    <textarea
-                      id="contact-message"
-                      rows={4}
-                      required
-                      value={message}
-                      onChange={(e) => setMessage(e.target.value)}
-                      placeholder={t.contact.form.messagePlaceholder}
-                      className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400"
+                  <defs>
+                    <path
+                      id="sayHelloCircle"
+                      d="M 60, 60 m -44, 0 a 44,44 0 1,1 88,0 a 44,44 0 1,1 -88,0"
                     />
-                  </div>
-
-                  <button
-                    type="submit"
-                    disabled={submitting}
-                    className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-teal-700 px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-teal-800 disabled:opacity-60 sm:w-auto"
+                  </defs>
+                  <text
+                    fill="currentColor"
+                    fontSize="10"
+                    fontWeight="600"
+                    letterSpacing="2.2"
+                    style={{ fontFamily: isRtl ? "var(--font-arabic)" : "var(--font-mono)" }}
                   >
-                    <Send className="h-4 w-4" aria-hidden="true" />
+                    <textPath href="#sayHelloCircle">
+                      {t.contact.badgeText}
+                    </textPath>
+                  </text>
+                </svg>
+                <ForwardArrow
+                  className="w-6 h-6 text-[#7061ac] absolute transition-transform duration-300 group-hover:scale-115"
+                  aria-hidden="true"
+                />
+              </a>
+            </div>
+
+            {/* Action buttons */}
+            <div className="flex flex-wrap items-center gap-3 mb-10 reveal">
+              <a
+                href={`mailto:${CONTACT_INFO.email}`}
+                className="btn-primary-glass !px-6 !py-3.5"
+              >
+                <Mail className="w-4 h-4" aria-hidden="true" />
+                <span>{t.contact.primaryCta}</span>
+                <ForwardArrow className="w-4 h-4" aria-hidden="true" />
+              </a>
+              <a
+                href={t.cvHref}
+                download
+                className="btn-outline-glass !px-6 !py-3.5"
+              >
+                <Download className="w-4 h-4" aria-hidden="true" />
+                <span>{t.contact.secondaryCta}</span>
+              </a>
+              <button
+                type="button"
+                onClick={() => setFormOpen((v) => !v)}
+                className="btn-outline-glass !px-5 !py-3.5"
+              >
+                <span>
+                  {formOpen ? t.contact.form.toggleClose : t.contact.form.toggleOpen}
+                </span>
+                <ChevronDown
+                  className={`w-4 h-4 transition-transform ${formOpen ? "rotate-180" : ""}`}
+                  aria-hidden="true"
+                />
+              </button>
+            </div>
+
+            {/* Collapsible quick message form */}
+            {formOpen && (
+              <form
+                onSubmit={handleFormSubmit}
+                className="glass-panel rounded-[22px] p-6 sm:p-8 mb-10 max-w-2xl space-y-4"
+              >
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <label className="block space-y-1.5">
+                    <span className="text-[12px] font-medium text-[#615365]">
+                      {t.contact.form.nameLabel}
+                    </span>
+                    <input
+                      type="text"
+                      required
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      placeholder={t.contact.form.namePlaceholder}
+                      className="w-full rounded-[12px] border border-white/85 bg-white/75 px-3.5 py-2.5 text-[14px] text-[#342b38] placeholder:text-[#827184]/70"
+                    />
+                  </label>
+                  <label className="block space-y-1.5">
+                    <span className="text-[12px] font-medium text-[#615365]">
+                      {t.contact.form.emailLabel}
+                    </span>
+                    <input
+                      type="email"
+                      required
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder={t.contact.form.emailPlaceholder}
+                      className="w-full rounded-[12px] border border-white/85 bg-white/75 px-3.5 py-2.5 text-[14px] text-[#342b38] placeholder:text-[#827184]/70"
+                    />
+                  </label>
+                </div>
+
+                <label className="block space-y-1.5">
+                  <span className="text-[12px] font-medium text-[#615365]">
+                    {t.contact.form.subjectLabel}
+                  </span>
+                  <select
+                    value={subjectIdx}
+                    onChange={(e) => setSubjectIdx(Number(e.target.value))}
+                    className="w-full rounded-[12px] border border-white/85 bg-white/75 px-3.5 py-2.5 text-[14px] text-[#342b38]"
+                  >
+                    {t.contact.form.subjects.map((subj, idx) => (
+                      <option key={subj} value={idx}>
+                        {subj}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+
+                <label className="block space-y-1.5">
+                  <span className="text-[12px] font-medium text-[#615365]">
+                    {t.contact.form.messageLabel}
+                  </span>
+                  <textarea
+                    required
+                    rows={4}
+                    value={message}
+                    onChange={(e) => setMessage(e.target.value)}
+                    placeholder={t.contact.form.messagePlaceholder}
+                    className="w-full rounded-[12px] border border-white/85 bg-white/75 px-3.5 py-2.5 text-[14px] text-[#342b38] placeholder:text-[#827184]/70"
+                  />
+                </label>
+
+                <div className="flex flex-wrap items-center gap-3 pt-1">
+                  <button type="submit" className="btn-primary-glass">
+                    <Send className="w-4 h-4" aria-hidden="true" />
+                    <span>{t.contact.form.submitLabel}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleCopyEmail}
+                    className="btn-outline-glass"
+                  >
+                    {copiedEmail ? (
+                      <Check className="w-4 h-4 text-[#7061ac]" aria-hidden="true" />
+                    ) : (
+                      <Copy className="w-4 h-4" aria-hidden="true" />
+                    )}
                     <span>
-                      {submitting
-                        ? lang === "ar"
-                          ? "جارٍ الإرسال..."
-                          : lang === "en"
-                            ? "Sending..."
-                            : "Envoi..."
-                        : t.contact.form.submitLabel}
+                      {copiedEmail
+                        ? t.contact.form.copiedEmail
+                        : t.contact.form.copyEmail}
                     </span>
                   </button>
+                </div>
 
-                  {submitted && (
-                    <p
-                      role="status"
-                      aria-live="polite"
-                      className="mt-4 rounded-xl border border-teal-200 bg-teal-50 px-4 py-3 text-sm text-teal-900"
-                    >
-                      {formspreeId
-                        ? lang === "ar"
-                          ? "تم إرسال رسالتك بنجاح! سأرد عليك في أقرب وقت."
-                          : lang === "en"
-                            ? "Message sent! I will get back to you shortly."
-                            : "Message envoyé avec succès ! Je vous répondrai rapidement."
-                        : t.contact.form.successMessage}
-                    </p>
-                  )}
+                {submitted && (
+                  <p className="text-[13px] text-[#7061ac] pt-1">
+                    {t.contact.form.successMessage}
+                  </p>
+                )}
+              </form>
+            )}
 
-                  {submitError && (
-                    <p
-                      role="alert"
-                      className="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-900"
-                    >
-                      {lang === "ar"
-                        ? "تعذر الإرسال. يرجى المراسلة مباشرة على ranimtoumi.digital@gmail.com."
-                        : lang === "en"
-                          ? "Could not send message. Please email ranimtoumi.digital@gmail.com directly."
-                          : "L'envoi a échoué. Écrivez directement à ranimtoumi.digital@gmail.com."}
-                    </p>
-                  )}
-                </form>
-              </div>
+            {/* 4-column frosted glass link cards */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 reveal">
+              {t.contact.cards.map((card, idx) => {
+                const Icon =
+                  idx === 0 ? Mail : idx === 1 ? Phone : idx === 2 ? Linkedin : Github;
+                return (
+                  <a
+                    key={card.label}
+                    href={card.href}
+                    target={card.external ? "_blank" : undefined}
+                    rel={card.external ? "noreferrer" : undefined}
+                    className="glass-panel-soft lift-card rounded-[14px] p-5 flex items-center justify-between gap-3 group"
+                  >
+                    <div className="min-w-0">
+                      <p className="flex items-center gap-2 text-[15px] font-medium text-[#342b38]">
+                        <Icon className="w-4 h-4 text-[#7061ac] shrink-0" aria-hidden="true" />
+                        <span>{card.label}</span>
+                      </p>
+                      <p className="text-[12px] text-[#827184] truncate mt-1">
+                        {card.value}
+                      </p>
+                    </div>
+                    <ArrowUpRight
+                      className="w-4 h-4 text-[#827184] shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#7061ac]"
+                      aria-hidden="true"
+                    />
+                  </a>
+                );
+              })}
             </div>
           </div>
         </section>
       </main>
 
-      {/* Footer */}
-      <footer className="border-t border-slate-200 bg-white py-8">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-4 text-center text-sm text-slate-600 sm:flex-row sm:px-6 sm:text-start">
-          <p>{t.footer.rights}</p>
-          <p className="text-xs text-slate-500">{t.footer.accessibilityNote}</p>
+      {/* ======================== FOOTER ======================== */}
+      <footer className="relative z-10 hairline-t py-8 mt-8">
+        <div className="container-editorial flex flex-col sm:flex-row items-center justify-between gap-4 text-[12px] text-[#827184]">
+          <div className="flex items-center gap-3">
+            <img
+              src="/images/ranim-logo.png"
+              alt="Logo Ranim Toumi"
+              className="h-9 w-auto object-contain"
+            />
+            <span>{t.footer.copyright}</span>
+          </div>
+
+          <p className="text-center">{t.footer.centerNote}</p>
+
+          <div className="flex items-center gap-5">
+            <a
+              href={t.cvHref}
+              download
+              className="inline-flex items-center gap-1.5 hover:text-[#342b38] transition-colors"
+            >
+              <span>{t.footer.downloadCv}</span>
+              <ArrowDown className="w-3.5 h-3.5" aria-hidden="true" />
+            </a>
+            <a
+              href="#top"
+              className="inline-flex items-center gap-1.5 hover:text-[#342b38] transition-colors"
+            >
+              <span>{t.footer.backToTop}</span>
+              <ArrowUp className="w-3.5 h-3.5" aria-hidden="true" />
+            </a>
+          </div>
         </div>
       </footer>
     </div>

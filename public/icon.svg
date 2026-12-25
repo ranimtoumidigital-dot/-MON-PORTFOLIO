@@ -1,14 +1,23 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="RT">
-  <rect width="64" height="64" rx="14" fill="#0f766e" />
+  <defs>
+    <linearGradient id="rt-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#a193ce" />
+      <stop offset="100%" stop-color="#7869af" />
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#rt-grad)" />
+  <rect x="1.5" y="1.5" width="61" height="61" rx="14.5" fill="none" stroke="#ffffff" stroke-opacity="0.55" stroke-width="1.5" />
   <text
     x="50%"
-    y="53%"
+    y="56%"
     dominant-baseline="middle"
     text-anchor="middle"
     fill="#ffffff"
-    font-family="system-ui, -apple-system, sans-serif"
-    font-size="28"
-    font-weight="800"
+    font-family="Georgia, 'Times New Roman', serif"
+    font-style="italic"
+    font-size="30"
+    font-weight="600"
+    letter-spacing="-1"
   >
     RT
   </text>
