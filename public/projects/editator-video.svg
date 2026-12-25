@@ -1,18 +1,56 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 340" role="img" aria-label="Aperçu montage vidéo et hausse de 15 pour cent des vues">
-  <rect width="640" height="340" rx="18" fill="#0f172a" />
-  <rect x="36" y="32" width="380" height="184" rx="12" fill="#1e293b" stroke="#334155" stroke-width="2" />
-  <circle cx="226" cy="124" r="34" fill="#0f766e" />
-  <polygon points="216,108 216,140 244,124" fill="#ffffff" />
-  <rect x="436" y="32" width="168" height="184" rx="12" fill="#134e4a" />
-  <text x="520" y="96" text-anchor="middle" fill="#5eead4" font-family="sans-serif" font-size="34" font-weight="800">+15%</text>
-  <text x="520" y="126" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-size="13" font-weight="600">Vues Social Media</text>
-  <rect x="466" y="150" width="108" height="32" rx="8" fill="#0f172a" />
-  <text x="520" y="170" text-anchor="middle" fill="#99f6e4" font-family="sans-serif" font-size="11" font-weight="700">16:9 &amp; 9:16</text>
-  <rect x="36" y="232" width="568" height="74" rx="10" fill="#1e293b" />
-  <rect x="54" y="246" width="190" height="16" rx="4" fill="#14b8a6" />
-  <rect x="252" y="246" width="150" height="16" rx="4" fill="#38bdf8" />
-  <rect x="410" y="246" width="174" height="16" rx="4" fill="#a78bfa" />
-  <rect x="54" y="272" width="280" height="14" rx="4" fill="#f59e0b" />
-  <rect x="342" y="272" width="242" height="14" rx="4" fill="#475569" />
-  <line x1="296" y1="232" x2="296" y2="306" stroke="#ffffff" stroke-width="2" />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 380" role="img" aria-label="Aperçu montage vidéo réseaux sociaux et hausse de 15 pour cent des vues">
+  <defs>
+    <linearGradient id="bg2" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#faeef3" />
+      <stop offset="55%" stop-color="#f3edff" />
+      <stop offset="100%" stop-color="#ffeede" />
+    </linearGradient>
+    <linearGradient id="accent2" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#a193ce" />
+      <stop offset="100%" stop-color="#7869af" />
+    </linearGradient>
+    <linearGradient id="rose2" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#d89ba3" />
+      <stop offset="100%" stop-color="#b86670" />
+    </linearGradient>
+    <filter id="soft2" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#746482" flood-opacity="0.10" />
+    </filter>
+  </defs>
+
+  <rect width="640" height="380" rx="22" fill="url(#bg2)" />
+
+  <!-- Preview Monitor -->
+  <g filter="url(#soft2)">
+    <rect x="30" y="30" width="382" height="218" rx="18" fill="#342b38" stroke="#ffffff" stroke-width="2" />
+  </g>
+  <rect x="46" y="46" width="350" height="162" rx="12" fill="#43384a" />
+  <circle cx="221" cy="127" r="34" fill="url(#accent2)" />
+  <polygon points="212,112 212,142 238,127" fill="#ffffff" />
+  <rect x="58" y="58" width="66" height="20" rx="10" fill="#b86670" fill-opacity="0.88" />
+  <text x="91" y="72" text-anchor="middle" fill="#ffffff" font-family="ui-monospace, monospace" font-size="9.5" font-weight="600">00:18:12</text>
+  <text x="221" y="232" text-anchor="middle" fill="#d9cfe0" font-family="system-ui, sans-serif" font-size="11">Étalonnage · Titrage · Effets visuels</text>
+
+  <!-- Right Metric Card -->
+  <g filter="url(#soft2)">
+    <rect x="430" y="30" width="180" height="218" rx="18" fill="#ffffff" fill-opacity="0.88" stroke="#ffffff" stroke-width="2" />
+  </g>
+  <text x="520" y="72" text-anchor="middle" fill="#b86670" font-family="ui-monospace, monospace" font-size="10" font-weight="600" letter-spacing="1.4">ÉDITATOR</text>
+  <text x="520" y="132" text-anchor="middle" fill="#7061ac" font-family="Georgia, serif" font-style="italic" font-size="48" font-weight="400">+15%</text>
+  <text x="520" y="160" text-anchor="middle" fill="#342b38" font-family="system-ui, sans-serif" font-size="13.5" font-weight="600">de vues sociales</text>
+  <rect x="458" y="182" width="124" height="32" rx="10" fill="#f3edff" />
+  <text x="520" y="202" text-anchor="middle" fill="#7061ac" font-family="ui-monospace, monospace" font-size="10.5" font-weight="600">16:9 &amp; 9:16</text>
+
+  <!-- Timeline -->
+  <g filter="url(#soft2)">
+    <rect x="30" y="264" width="580" height="86" rx="16" fill="#ffffff" fill-opacity="0.86" stroke="#ffffff" stroke-width="1.5" />
+  </g>
+  <text x="50" y="286" fill="#827184" font-family="ui-monospace, monospace" font-size="9.5">TIMELINE · PREMIERE PRO &amp; AFTER EFFECTS</text>
+  <rect x="50" y="295" width="174" height="17" rx="5" fill="url(#accent2)" />
+  <rect x="232" y="295" width="142" height="17" rx="5" fill="url(#rose2)" />
+  <rect x="382" y="295" width="206" height="17" rx="5" fill="#e9c0af" />
+  <rect x="50" y="319" width="268" height="16" rx="5" fill="#ddd3f0" />
+  <rect x="326" y="319" width="262" height="16" rx="5" fill="#f4d8e1" />
+  <line x1="296" y1="274" x2="296" y2="344" stroke="#b86670" stroke-width="2.5" stroke-linecap="round" />
+  <circle cx="296" cy="274" r="4" fill="#b86670" />
 </svg>

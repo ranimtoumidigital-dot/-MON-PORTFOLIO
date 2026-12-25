@@ -1,26 +1,60 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 340" role="img" aria-label="Aperçu identités visuelles et supports marketing">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 380" role="img" aria-label="Aperçu identités visuelles, logos et supports marketing">
   <defs>
-    <linearGradient id="bg-design" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#f0fdfa" />
-      <stop offset="100%" stop-color="#e2e8f0" />
+    <linearGradient id="bg3" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffede4" />
+      <stop offset="52%" stop-color="#faeef3" />
+      <stop offset="100%" stop-color="#ece6f8" />
     </linearGradient>
+    <linearGradient id="accent3" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#a193ce" />
+      <stop offset="100%" stop-color="#7869af" />
+    </linearGradient>
+    <linearGradient id="rose3" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#d8a299" />
+      <stop offset="100%" stop-color="#b86670" />
+    </linearGradient>
+    <filter id="soft3" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#746482" flood-opacity="0.10" />
+    </filter>
   </defs>
-  <rect width="640" height="340" rx="18" fill="url(#bg-design)" />
-  <rect x="44" y="40" width="250" height="260" rx="16" fill="#0f172a" />
-  <circle cx="169" cy="130" r="46" fill="#0f766e" />
-  <path d="M148 130 L169 102 L190 130 L169 158 Z" fill="#ffffff" />
-  <text x="169" y="206" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-size="16" font-weight="700">Brand Identity</text>
-  <text x="169" y="230" text-anchor="middle" fill="#99f6e4" font-family="sans-serif" font-size="12">+10 projets livrés</text>
-  <rect x="104" y="252" width="36" height="18" rx="4" fill="#0f766e" />
-  <rect x="150" y="252" width="36" height="18" rx="4" fill="#14b8a6" />
-  <rect x="196" y="252" width="36" height="18" rx="4" fill="#f8fafc" />
-  <rect x="318" y="40" width="278" height="120" rx="16" fill="#ffffff" stroke="#cbd5e1" stroke-width="2" />
-  <text x="342" y="82" fill="#0f172a" font-family="sans-serif" font-size="16" font-weight="800">Aa Bb أ ب</text>
-  <text x="342" y="108" fill="#475569" font-family="sans-serif" font-size="12">Charte typographique &amp; Logos</text>
-  <rect x="342" y="124" width="160" height="8" rx="4" fill="#0f766e" />
-  <rect x="318" y="180" width="278" height="120" rx="16" fill="#ffffff" stroke="#cbd5e1" stroke-width="2" />
-  <text x="342" y="218" fill="#0f172a" font-family="sans-serif" font-size="15" font-weight="700">Print &amp; Social Media Kit</text>
-  <rect x="342" y="236" width="100" height="40" rx="8" fill="#f1f5f9" />
-  <rect x="454" y="236" width="116" height="40" rx="8" fill="#ccfbf1" />
-  <text x="512" y="261" text-anchor="middle" fill="#115e59" font-family="sans-serif" font-size="12" font-weight="700">Illustrator • InDesign</text>
+
+  <rect width="640" height="380" rx="22" fill="url(#bg3)" />
+
+  <!-- Left Brand Card -->
+  <g filter="url(#soft3)">
+    <rect x="34" y="34" width="248" height="312" rx="20" fill="#342b38" stroke="#ffffff" stroke-width="1.5" />
+  </g>
+  <circle cx="158" cy="136" r="52" fill="url(#rose3)" />
+  <circle cx="158" cy="136" r="44" fill="none" stroke="#ffffff" stroke-opacity="0.65" stroke-width="1.5" stroke-dasharray="4 4" />
+  <text x="158" y="150" text-anchor="middle" fill="#ffffff" font-family="Georgia, serif" font-style="italic" font-size="40">Aa</text>
+  <text x="158" y="226" text-anchor="middle" fill="#ffffff" font-family="system-ui, sans-serif" font-size="18" font-weight="600">Identité Visuelle</text>
+  <text x="158" y="250" text-anchor="middle" fill="#e9c0af" font-family="ui-monospace, monospace" font-size="11">+10 projets livrés</text>
+  <!-- Swatches -->
+  <rect x="82" y="282" width="32" height="32" rx="8" fill="#e9c0af" />
+  <rect x="122" y="282" width="32" height="32" rx="8" fill="#b86670" />
+  <rect x="162" y="282" width="32" height="32" rx="8" fill="#a193ce" />
+  <rect x="202" y="282" width="32" height="32" rx="8" fill="#f3edff" />
+
+  <!-- Right Top: Typography -->
+  <g filter="url(#soft3)">
+    <rect x="304" y="34" width="302" height="146" rx="20" fill="#ffffff" fill-opacity="0.88" stroke="#ffffff" stroke-width="2" />
+  </g>
+  <text x="330" y="68" fill="#b86670" font-family="ui-monospace, monospace" font-size="10" letter-spacing="1.4">TYPOGRAPHIE &amp; LOGOS</text>
+  <text x="330" y="114" fill="#342b38" font-family="Georgia, serif" font-style="italic" font-size="30">Aa Bb</text>
+  <text x="580" y="112" text-anchor="end" fill="#7061ac" font-family="Tahoma, Arial, sans-serif" font-size="26" font-weight="700">أ ب ج</text>
+  <rect x="330" y="138" width="160" height="8" rx="4" fill="#e4dced" />
+  <rect x="330" y="138" width="118" height="8" rx="4" fill="url(#accent3)" />
+  <text x="580" y="146" text-anchor="end" fill="#827184" font-family="ui-monospace, monospace" font-size="10">RTL / LTR</text>
+
+  <!-- Right Bottom: Print & Digital Kit -->
+  <g filter="url(#soft3)">
+    <rect x="304" y="200" width="302" height="146" rx="20" fill="#ffffff" fill-opacity="0.88" stroke="#ffffff" stroke-width="2" />
+  </g>
+  <text x="330" y="234" fill="#7061ac" font-family="ui-monospace, monospace" font-size="10" letter-spacing="1.4">SUPPORTS MARKETING</text>
+  <rect x="330" y="254" width="76" height="66" rx="12" fill="#ffede4" />
+  <text x="368" y="292" text-anchor="middle" fill="#a7685b" font-family="system-ui, sans-serif" font-size="13" font-weight="700">Ps</text>
+  <rect x="417" y="254" width="76" height="66" rx="12" fill="#f3edff" />
+  <text x="455" y="292" text-anchor="middle" fill="#6e5ca8" font-family="system-ui, sans-serif" font-size="13" font-weight="700">Ai</text>
+  <rect x="504" y="254" width="76" height="66" rx="12" fill="#faeef3" />
+  <text x="542" y="292" text-anchor="middle" fill="#9a5d7c" font-family="system-ui, sans-serif" font-size="13" font-weight="700">Id</text>
 </svg>

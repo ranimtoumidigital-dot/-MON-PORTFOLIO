@@ -1,29 +1,65 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 340" role="img" aria-label="Aperçu développement web Laravel et WordPress">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 380" role="img" aria-label="Aperçu développement web WordPress, Laravel et MySQL">
   <defs>
-    <linearGradient id="bg-web" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#0f172a" />
-      <stop offset="100%" stop-color="#134e4a" />
+    <linearGradient id="bg1" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fff3ec" />
+      <stop offset="55%" stop-color="#f7edf7" />
+      <stop offset="100%" stop-color="#e8e3f6" />
     </linearGradient>
+    <linearGradient id="accent1" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#a193ce" />
+      <stop offset="100%" stop-color="#7869af" />
+    </linearGradient>
+    <linearGradient id="rose1" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#e9c0af" />
+      <stop offset="100%" stop-color="#c9868f" />
+    </linearGradient>
+    <filter id="soft1" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#746482" flood-opacity="0.10" />
+    </filter>
   </defs>
-  <rect width="640" height="340" rx="18" fill="url(#bg-web)" />
-  <rect x="36" y="34" width="568" height="272" rx="12" fill="#0f172a" stroke="#334155" stroke-width="2" />
-  <rect x="36" y="34" width="568" height="36" rx="12" fill="#1e293b" />
-  <circle cx="62" cy="52" r="5" fill="#f87171" />
-  <circle cx="80" cy="52" r="5" fill="#fbbf24" />
-  <circle cx="98" cy="52" r="5" fill="#34d399" />
-  <rect x="132" y="43" width="240" height="18" rx="6" fill="#0f172a" />
-  <text x="144" y="56" fill="#94a3b8" font-family="monospace" font-size="11">laravel-wordpress-mysql.app</text>
-  <rect x="64" y="96" width="230" height="176" rx="10" fill="#1e293b" />
-  <text x="84" y="128" fill="#2dd4bf" font-family="monospace" font-size="13" font-weight="700">Schema::create(&apos;projects&apos;)</text>
-  <rect x="84" y="146" width="160" height="10" rx="5" fill="#475569" />
-  <rect x="84" y="168" width="190" height="10" rx="5" fill="#334155" />
-  <rect x="84" y="190" width="140" height="10" rx="5" fill="#334155" />
-  <rect x="84" y="222" width="96" height="28" rx="7" fill="#0f766e" />
-  <text x="103" y="240" fill="#ffffff" font-family="sans-serif" font-size="12" font-weight="700">MySQL OK</text>
-  <rect x="316" y="96" width="260" height="80" rx="10" fill="#1e293b" />
-  <text x="336" y="128" fill="#f8fafc" font-family="sans-serif" font-size="14" font-weight="700">WordPress Custom Theme</text>
-  <rect x="336" y="144" width="180" height="10" rx="5" fill="#0d9488" />
-  <rect x="316" y="192" width="260" height="80" rx="10" fill="#1e293b" />
-  <text x="336" y="224" fill="#f8fafc" font-family="sans-serif" font-size="14" font-weight="700">HTML5 / CSS3 Responsive</text>
-  <rect x="336" y="240" width="140" height="10" rx="5" fill="#64748b" />
+
+  <rect width="640" height="380" rx="22" fill="url(#bg1)" />
+
+  <!-- Browser Window -->
+  <g filter="url(#soft1)">
+    <rect x="30" y="28" width="580" height="324" rx="18" fill="#ffffff" fill-opacity="0.88" stroke="#ffffff" stroke-width="2" />
+  </g>
+  <rect x="30" y="28" width="580" height="40" rx="18" fill="#f6eff8" />
+  <rect x="30" y="50" width="580" height="18" fill="#f6eff8" />
+  <circle cx="56" cy="48" r="5" fill="#d99aa1" />
+  <circle cx="74" cy="48" r="5" fill="#e9c0af" />
+  <circle cx="92" cy="48" r="5" fill="#a193ce" />
+  <rect x="122" y="39" width="248" height="19" rx="9.5" fill="#ffffff" />
+  <text x="140" y="52.5" fill="#827184" font-family="ui-monospace, Consolas, monospace" font-size="10.5">otopex-solutions · laravel / wp</text>
+
+  <!-- Left Code Card -->
+  <rect x="54" y="90" width="268" height="236" rx="16" fill="#342b38" />
+  <text x="74" y="119" fill="#e9c0af" font-family="ui-monospace, Consolas, monospace" font-size="11" font-weight="600">// Laravel + MySQL</text>
+  <text x="74" y="148" fill="#c7b8f3" font-family="ui-monospace, Consolas, monospace" font-size="12" font-weight="600">Schema::create(</text>
+  <text x="90" y="170" fill="#f4d2c4" font-family="ui-monospace, Consolas, monospace" font-size="12">'projects', fn ($t) =&gt; {</text>
+  <text x="102" y="194" fill="#d8d1df" font-family="ui-monospace, Consolas, monospace" font-size="11.5">$t-&gt;id();</text>
+  <text x="102" y="216" fill="#d8d1df" font-family="ui-monospace, Consolas, monospace" font-size="11.5">$t-&gt;string('title');</text>
+  <text x="102" y="238" fill="#d8d1df" font-family="ui-monospace, Consolas, monospace" font-size="11.5">$t-&gt;timestamps();</text>
+  <text x="74" y="260" fill="#f4d2c4" font-family="ui-monospace, Consolas, monospace" font-size="12">});</text>
+  <rect x="74" y="278" width="112" height="28" rx="9" fill="url(#accent1)" />
+  <text x="130" y="296" text-anchor="middle" fill="#ffffff" font-family="system-ui, sans-serif" font-size="11.5" font-weight="600">MySQL Ready</text>
+
+  <!-- Right Cards -->
+  <rect x="342" y="90" width="244" height="72" rx="14" fill="#ffede4" stroke="#ffffff" stroke-width="1.5" />
+  <circle cx="372" cy="126" r="14" fill="url(#rose1)" />
+  <text x="372" y="130" text-anchor="middle" fill="#ffffff" font-family="Georgia, serif" font-style="italic" font-size="13" font-weight="700">W</text>
+  <text x="398" y="121" fill="#342b38" font-family="system-ui, sans-serif" font-size="13.5" font-weight="600">WordPress Custom</text>
+  <text x="398" y="139" fill="#615365" font-family="system-ui, sans-serif" font-size="11">Thèmes &amp; personnalisation</text>
+
+  <rect x="342" y="174" width="244" height="72" rx="14" fill="#f3edff" stroke="#ffffff" stroke-width="1.5" />
+  <circle cx="372" cy="210" r="14" fill="url(#accent1)" />
+  <text x="372" y="214" text-anchor="middle" fill="#ffffff" font-family="ui-monospace, monospace" font-size="11" font-weight="700">DB</text>
+  <text x="398" y="205" fill="#342b38" font-family="system-ui, sans-serif" font-size="13.5" font-weight="600">Bases MySQL</text>
+  <text x="398" y="223" fill="#615365" font-family="system-ui, sans-serif" font-size="11">Conception &amp; gestion</text>
+
+  <rect x="342" y="258" width="244" height="68" rx="14" fill="#faeef3" stroke="#ffffff" stroke-width="1.5" />
+  <text x="364" y="287" fill="#342b38" font-family="system-ui, sans-serif" font-size="13.5" font-weight="600">HTML5 · CSS3 · Laravel</text>
+  <rect x="364" y="299" width="144" height="8" rx="4" fill="#b86670" fill-opacity="0.32" />
+  <rect x="364" y="299" width="102" height="8" rx="4" fill="#b86670" />
+  <text x="562" y="307" text-anchor="end" fill="#827184" font-family="ui-monospace, monospace" font-size="10">Responsive</text>
 </svg>
