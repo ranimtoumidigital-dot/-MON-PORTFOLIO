@@ -51,6 +51,7 @@ export interface PortfolioContent {
   dir: "ltr" | "rtl";
   skipToContent: string;
   cvHref: string;
+  portfolioPdfHref: string;
   nav: {
     about: string;
     work: string;
@@ -88,6 +89,7 @@ export interface PortfolioContent {
     titleAccent: string;
     bio: string;
     cvButton: string;
+    portfolioButton: string;
     idCard: {
       badgeTitle: string;
       sticker: string;
@@ -211,7 +213,11 @@ export interface PortfolioContent {
       messageLabel: string;
       messagePlaceholder: string;
       submitLabel: string;
+      submitDirectLabel: string;
+      submittingLabel: string;
       successMessage: string;
+      directSuccessMessage: string;
+      errorMessage: string;
       copyEmail: string;
       copiedEmail: string;
     };
@@ -219,6 +225,7 @@ export interface PortfolioContent {
   footer: {
     copyright: string;
     centerNote: string;
+    downloadPortfolio: string;
     downloadCv: string;
     backToTop: string;
   };
@@ -240,6 +247,7 @@ export const PORTFOLIO_CONTENT: Record<Lang, PortfolioContent> = {
     dir: "ltr",
     skipToContent: "Aller au contenu principal",
     cvHref: "/cv/CV_Ranim_Toumi_.pdf",
+    portfolioPdfHref: "/cv/Portfolio_Ranim_Toumi.pdf",
     nav: {
       about: "À propos",
       work: "Projets",
@@ -290,6 +298,7 @@ export const PORTFOLIO_CONTENT: Record<Lang, PortfolioContent> = {
       titleAccent: "à la communication.",
       bio: "Diplômée BTS Technicien Supérieur en Multimédia et Marketing Digital (mention Excellent), je combine développement web, marketing digital et création de contenus. J’interviens sur la conception d’interfaces web accessibles (WCAG 2.1 AA), la valorisation de produits numériques et le lancement bilingue français / arabe.",
       cvButton: "Télécharger mon CV (PDF)",
+      portfolioButton: "Portfolio PDF",
       idCard: {
         badgeTitle: "PROFIL ID",
         sticker: "CRÉONS\nENSEMBLE",
@@ -880,8 +889,14 @@ export const PORTFOLIO_CONTENT: Record<Lang, PortfolioContent> = {
         messageLabel: "Message",
         messagePlaceholder: "Parlez-moi de votre besoin ou de votre équipe...",
         submitLabel: "Préparer l’email",
+        submitDirectLabel: "Envoyer le message",
+        submittingLabel: "Envoi en cours...",
         successMessage:
           "Votre messagerie s’ouvre avec le message pré-rempli. Vous pouvez aussi copier mon adresse email.",
+        directSuccessMessage:
+          "Merci ! Votre message a bien été envoyé. Je vous répondrai rapidement.",
+        errorMessage:
+          "L’envoi a échoué. Vous pouvez réessayer ou écrire directement à ranimtoumi.digital@gmail.com.",
         copyEmail: "Copier l’email",
         copiedEmail: "Copié",
       },
@@ -889,6 +904,7 @@ export const PORTFOLIO_CONTENT: Record<Lang, PortfolioContent> = {
     footer: {
       copyright: "© 2026 Ranim Toumi",
       centerNote: "Conçu avec Next.js, TypeScript & attention WCAG 2.1 AA",
+      downloadPortfolio: "Portfolio PDF",
       downloadCv: "Télécharger CV",
       backToTop: "Haut de page",
     },
@@ -897,6 +913,7 @@ export const PORTFOLIO_CONTENT: Record<Lang, PortfolioContent> = {
     dir: "ltr",
     skipToContent: "Skip to main content",
     cvHref: "/cv/CV_Ranim_Toumi_EN.pdf",
+    portfolioPdfHref: "/cv/Portfolio_Ranim_Toumi.pdf",
     nav: {
       about: "About",
       work: "Work",
@@ -947,6 +964,7 @@ export const PORTFOLIO_CONTENT: Record<Lang, PortfolioContent> = {
       titleAccent: "with storytelling.",
       bio: "With a Higher Technician Diploma (BTS) in Multimedia & Digital Marketing (Excellent Honors), I bridge web development, bilingual marketing, and visual production. I build accessible web solutions (WCAG 2.1 AA), craft RTL/LTR brand assets, and support product launches.",
       cvButton: "Download CV (PDF)",
+      portfolioButton: "Portfolio PDF",
       idCard: {
         badgeTitle: "CREATOR ID",
         sticker: "LET'S\nCREATE",
@@ -1272,8 +1290,14 @@ export const PORTFOLIO_CONTENT: Record<Lang, PortfolioContent> = {
         messageLabel: "Message",
         messagePlaceholder: "Tell me about your team or project...",
         submitLabel: "Open email draft",
+        submitDirectLabel: "Send message",
+        submittingLabel: "Sending...",
         successMessage:
           "Your email app should open with your message pre-filled. You can also copy my email address.",
+        directSuccessMessage:
+          "Thank you! Your message has been sent. I will get back to you soon.",
+        errorMessage:
+          "Sending failed. Please try again or email ranimtoumi.digital@gmail.com directly.",
         copyEmail: "Copy email",
         copiedEmail: "Copied",
       },
@@ -1281,6 +1305,7 @@ export const PORTFOLIO_CONTENT: Record<Lang, PortfolioContent> = {
     footer: {
       copyright: "© 2026 Ranim Toumi",
       centerNote: "Built with Next.js, TypeScript & WCAG 2.1 AA focus",
+      downloadPortfolio: "Portfolio PDF",
       downloadCv: "Download CV",
       backToTop: "Back to top",
     },
@@ -1289,6 +1314,7 @@ export const PORTFOLIO_CONTENT: Record<Lang, PortfolioContent> = {
     dir: "rtl",
     skipToContent: "الانتقال إلى المحتوى الرئيسي",
     cvHref: "/cv/CV_Ranim_Toumi_.pdf",
+    portfolioPdfHref: "/cv/Portfolio_Ranim_Toumi.pdf",
     nav: {
       about: "عني",
       work: "الأعمال",
@@ -1339,6 +1365,7 @@ export const PORTFOLIO_CONTENT: Record<Lang, PortfolioContent> = {
       titleAccent: "بالتواصل البصري.",
       bio: "حاصلة على شهادة تقني سامٍ في الوسائط المتعددة والتسويق الرقمي (ملاحظة امتياز). أشارك في تصميم وتطوير حلول ويب متاحة للجميع (WCAG 2.1 AA)، وتعزيز المنتجات الرقمية وتنفيذ حملات تواصل ثنائية اللغة.",
       cvButton: "تحميل السيرة الذاتية (PDF)",
+      portfolioButton: "معرض الأعمال PDF",
       idCard: {
         badgeTitle: "بطاقة الملف",
         sticker: "لنُبدع\nمعاً",
@@ -1629,7 +1656,11 @@ export const PORTFOLIO_CONTENT: Record<Lang, PortfolioContent> = {
         messageLabel: "الرسالة",
         messagePlaceholder: "حدثني عن فريقك أو مشروعك...",
         submitLabel: "فتح مسودة البريد",
+        submitDirectLabel: "إرسال الرسالة",
+        submittingLabel: "جارٍ الإرسال...",
         successMessage: "سيُفتح تطبيق البريد مع رسالتك جاهزة. يمكنك أيضاً نسخ بريدي الإلكتروني.",
+        directSuccessMessage: "شكراً لك! تم إرسال رسالتك بنجاح وسأرد عليك قريباً.",
+        errorMessage: "تعذر إرسال الرسالة. يمكنك المحاولة مجدداً أو مراسلتي مباشرة على ranimtoumi.digital@gmail.com.",
         copyEmail: "نسخ البريد",
         copiedEmail: "تم النسخ",
       },
@@ -1637,6 +1668,7 @@ export const PORTFOLIO_CONTENT: Record<Lang, PortfolioContent> = {
     footer: {
       copyright: "© 2026 رنيم التومي",
       centerNote: "صُمّم بـ Next.js و TypeScript مع مراعاة WCAG 2.1 AA",
+      downloadPortfolio: "معرض الأعمال PDF",
       downloadCv: "تحميل السيرة الذاتية",
       backToTop: "العودة للأعلى",
     },

@@ -49,7 +49,11 @@ export default function PortfolioApp() {
   const [subjectIdx, setSubjectIdx] = useState(0);
   const [message, setMessage] = useState("");
   const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState(false);
   const [copiedEmail, setCopiedEmail] = useState(false);
+
+  const formspreeId = process.env.NEXT_PUBLIC_FORMSPREE_ID;
 
   const t = PORTFOLIO_CONTENT[lang];
   const isRtl = t.dir === "rtl";
@@ -117,9 +121,41 @@ export default function PortfolioApp() {
     }
   };
 
-  const handleFormSubmit = (e: React.FormEvent) => {
+  const handleFormSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setSubmitError(false);
+    setSubmitted(false);
     const subject = t.contact.form.subjects[subjectIdx] ?? t.contact.form.subjects[0];
+
+    if (formspreeId) {
+      setSubmitting(true);
+      try {
+        const res = await fetch(`https://formspree.io/f/${formspreeId}`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+          },
+          body: JSON.stringify({
+            name,
+            email,
+            subject,
+            message,
+          }),
+        });
+        if (!res.ok) throw new Error("Form submission failed");
+        setSubmitted(true);
+        setName("");
+        setEmail("");
+        setMessage("");
+      } catch {
+        setSubmitError(true);
+      } finally {
+        setSubmitting(false);
+      }
+      return;
+    }
+
     const body = `${name} (${email})\n\n${message}`;
     const mailto = `mailto:${CONTACT_INFO.email}?subject=${encodeURIComponent(
       subject
@@ -544,10 +580,16 @@ export default function PortfolioApp() {
                 <p className="text-[16px] text-[#615365] leading-[1.72]">
                   {t.about.bio}
                 </p>
-                <a href={t.cvHref} download className="btn-outline-glass">
-                  <span>{t.about.cvButton}</span>
-                  <Download className="w-4 h-4 text-[#7061ac]" aria-hidden="true" />
-                </a>
+                <div className="flex flex-wrap items-center gap-3">
+                  <a href={t.portfolioPdfHref} download className="btn-outline-glass">
+                    <span>{t.about.portfolioButton}</span>
+                    <Download className="w-4 h-4 text-[#b86670]" aria-hidden="true" />
+                  </a>
+                  <a href={t.cvHref} download className="btn-outline-glass">
+                    <span>{t.about.cvButton}</span>
+                    <Download className="w-4 h-4 text-[#7061ac]" aria-hidden="true" />
+                  </a>
+                </div>
               </div>
 
               {/* Center: Flippable Hanging Creator ID Card */}
@@ -1259,9 +1301,19 @@ export default function PortfolioApp() {
                 </label>
 
                 <div className="flex flex-wrap items-center gap-3 pt-1">
-                  <button type="submit" className="btn-primary-glass">
+                  <button
+                    type="submit"
+                    disabled={submitting}
+                    className="btn-primary-glass disabled:opacity-65 disabled:cursor-not-allowed"
+                  >
                     <Send className="w-4 h-4" aria-hidden="true" />
-                    <span>{t.contact.form.submitLabel}</span>
+                    <span>
+                      {submitting
+                        ? t.contact.form.submittingLabel
+                        : formspreeId
+                          ? t.contact.form.submitDirectLabel
+                          : t.contact.form.submitLabel}
+                    </span>
                   </button>
                   <button
                     type="button"
@@ -1282,8 +1334,16 @@ export default function PortfolioApp() {
                 </div>
 
                 {submitted && (
-                  <p className="text-[13px] text-[#7061ac] pt-1">
-                    {t.contact.form.successMessage}
+                  <p className="text-[13px] text-[#7061ac] pt-1" role="status">
+                    {formspreeId
+                      ? t.contact.form.directSuccessMessage
+                      : t.contact.form.successMessage}
+                  </p>
+                )}
+
+                {submitError && (
+                  <p className="text-[13px] text-[#b86670] pt-1" role="alert">
+                    {t.contact.form.errorMessage}
                   </p>
                 )}
               </form>
@@ -1337,7 +1397,15 @@ export default function PortfolioApp() {
 
           <p className="text-center">{t.footer.centerNote}</p>
 
-          <div className="flex items-center gap-5">
+          <div className="flex flex-wrap items-center justify-center gap-5">
+            <a
+              href={t.portfolioPdfHref}
+              download
+              className="inline-flex items-center gap-1.5 hover:text-[#342b38] transition-colors"
+            >
+              <span>{t.footer.downloadPortfolio}</span>
+              <ArrowDown className="w-3.5 h-3.5" aria-hidden="true" />
+            </a>
             <a
               href={t.cvHref}
               download
